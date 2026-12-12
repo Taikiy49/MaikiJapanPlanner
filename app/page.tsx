@@ -1,14 +1,20 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
+import useSidebarEdgeDrag from "./useSidebarEdgeDrag";
 import Budget from "./budget";
 import Notes from "./notes";
+import "./dashboard.css";
+import Photos from "./photos";
 import { itineraryDates } from "@/lib/itinerary";
 import { BudgetData, emptyBudget } from "@/lib/budget";
 import {
-  AlertTriangle, ArrowLeft, ArrowRight, BadgeDollarSign, CalendarDays, Columns3, List, CirclePlus, Compass, ExternalLink, Hotel as HotelIcon,
+  AlertTriangle, ArrowLeft, ArrowRight, BadgeDollarSign, CalendarDays, Camera, Columns3, List, CirclePlus, Compass, ExternalLink, Hotel as HotelIcon,
   Car, Check, NotebookPen, PanelLeft, ClipboardList, DollarSign, Download, Luggage, Pencil, Plane, Printer, Redo2, Search, ShoppingBag,
-  Sparkles, Tickets, TrainFront, Trash2, Undo2, UserRound, Users, Utensils, WalletCards, WandSparkles, X,
+  Sparkles, Tickets, TrainFront, Trash2, Undo2, Users, Utensils, WalletCards, WandSparkles, X,
 } from "lucide-react";
+
+const sidebarWidths = { expanded: 12, collapsed: 4 };
 
 type Person = { id: number; name: string; color: string };
 type Expense = {
@@ -307,6 +313,7 @@ export default function Home() {
     [ready, setReady] = useState(false),
     [syncStatus, setSyncStatus] = useState("Connecting…"),
     [sidebarOpen, setSidebarOpen] = useState(true),
+    [mobileMenuOpen, setMobileMenuOpen] = useState(false),
     [itineraryLayout, setItineraryLayout] = useState<"list" | "horizontal">("list"),
     [calendarView, setCalendarView] = useState<CalendarView>("month"),
     [calendarDate, setCalendarDate] = useState(() => zonedDateKey(new Date(), "Pacific/Honolulu")),
@@ -317,6 +324,31 @@ export default function Home() {
     [historyStatus, setHistoryStatus] = useState({ undo: false, redo: false }),
     [editing, setEditing] = useState<EditTarget | null>(null),
     [confirming, setConfirming] = useState<ConfirmAction | null>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const mobileMenu = useRef<HTMLDialogElement>(null);
+  const sidebarDrag = useSidebarEdgeDrag({
+    open: sidebarOpen,
+    onOpenChange: setSidebarOpen,
+    onDragEnd: undefined,
+    measure: () => {
+      if (!sidebarRef.current || !window.matchMedia("(min-width: 901px)").matches) return null;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      return { expandedWidth: sidebarWidths.expanded * rem, collapsedWidth: sidebarWidths.collapsed * rem };
+    },
+    enabled: !modal && !confirming,
+  });
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 901px)");
+    const closeOnDesktop = () => { if (desktop.matches) mobileMenu.current?.close(); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  function openMobileMenu() {
+    if (!mobileMenu.current?.open) mobileMenu.current?.showModal();
+    setMobileMenuOpen(true);
+  }
   const itineraryBoard = useRef<HTMLDivElement>(null);
   const remoteUpdatedAt = useRef(0);
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
@@ -580,7 +612,7 @@ export default function Home() {
         {},
       ),
     ),
-    nav = ["Overview", "Itinerary", "Expenses", "Packing", "Notes", "Audit Log", "Mia Budget"];
+    nav = ["Overview", "Itinerary", "Expenses", "Packing", "Photos", "Notes", "Audit Log", "Mia Budget"];
   const todayKey = now ? zonedDateKey(now, timezone) : "";
   const searchText = query.trim().toLowerCase();
   const visiblePlans = searchText ? plans.filter((item) => `${item.title} ${item.place} ${item.notes || ""} ${item.type} ${item.date} ${item.time}`.toLowerCase().includes(searchText)) : plans;
@@ -651,7 +683,6 @@ export default function Home() {
   const todayAgendaEntries = allAgendaEntries.filter((entry) => entry.date === todayKey);
   const nextTodayEntry = todayAgendaEntries.find((entry) => minutesFromTime(entry.time) > currentMinutes);
   const nextTripEntry = allAgendaEntries.find((entry) => entry.date > todayKey || (entry.date === todayKey && minutesFromTime(entry.time) > currentMinutes));
-  const featuredEntry = nextTodayEntry || nextTripEntry;
   const timezoneLabel = timezones.find(([value]) => value === timezone)?.[1] || timezone;
   const liveDate = now
     ? new Intl.DateTimeFormat("en-US", {
@@ -960,29 +991,61 @@ export default function Home() {
     URL.revokeObjectURL(url);
     setToast("Trip backup downloaded");
   }
+  const navIcons = [Compass, CalendarDays, BadgeDollarSign, Luggage, Camera, NotebookPen, ClipboardList, WalletCards];
+
+  const sidebarSettings = (openTravelers: () => void) => (
+    <div className="sidebar-settings">
+  <label className="timezone-picker" title={liveTime}>
+            <span>{liveTime}</span>
+            <select
+              aria-label="Trip timezone"
+              value={timezone}
+              onChange={(event) => setTimezone(event.target.value)}
+            >
+              {timezones.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+  <button type="button" className="soft" aria-label="Manage travelers" title="Manage travelers" onClick={openTravelers}>
+    <Users size={17} aria-hidden="true" /><span>Travelers</span>
+  </button>
+</div>
+  );
+
   return (
-    <main className={`shell ${sidebarOpen ? "sidebar-open" : "sidebar-closed"}${tab === "Mia Budget" ? " budget-workspace" : ""}`}>
-      <aside id="planner-sidebar">
-        <div className="brand">
+    <main style={{
+      "--sidebar-expanded-width": `${sidebarWidths.expanded}rem`,
+      "--sidebar-collapsed-width": `${sidebarWidths.collapsed}rem`,
+    } as CSSProperties} className={`shell ${sidebarOpen ? "sidebar-open" : "sidebar-closed"}${tab === "Mia Budget" ? " budget-workspace" : ""}`}>
+      <aside id="planner-sidebar" ref={sidebarRef}
+        data-sidebar-dragging={sidebarDrag.dragging || undefined}
+        style={sidebarDrag.dragging && sidebarDrag.dimensions ? {
+          "--sidebar-preview-width": `${(sidebarOpen ? sidebarDrag.dimensions.expandedWidth : sidebarDrag.dimensions.collapsedWidth) + sidebarDrag.offset}px`,
+        } as CSSProperties : undefined}>
+        <button type="button" className="brand" aria-label="Miaki home" onClick={() => setTab("Overview")}>
           <i aria-label="Airplane"><Plane size={21} strokeWidth={2.2} /></i>
-          <div>
-              <b>Miaki</b>
-            <small>group trip planner</small>
-          </div>
-        </div>
-        <nav>
-          {nav.map((n, i) => (
+          <span><b>Miaki</b></span>
+        </button>
+        <nav aria-label="Planner pages">
+          {nav.map((n, i) => {
+            const Icon = navIcons[i];
+            return (
             <button
               className={tab === n ? "active" : ""}
               key={n}
               aria-label={n}
+              title={sidebarOpen ? undefined : n}
               aria-current={tab === n ? "page" : undefined}
               onClick={() => setTab(n)}
             >
-              <span>{[<Compass key="o" />, <CalendarDays key="i" />, <BadgeDollarSign key="e" />, <Luggage key="p" />, <NotebookPen key="n" />, <ClipboardList key="a" />, <WalletCards key="b" />][i]}</span>
+              <span><Icon aria-hidden="true" /></span>
               <span className="sidebar-label">{n}</span>
             </button>
-          ))}
+            );
+          })}
         </nav>
         <section className="trip-switcher" hidden>
           <div className="trip-switcher-head">
@@ -1002,17 +1065,29 @@ export default function Home() {
             {trips.length > 1 && <button className="delete-trip" onClick={requestRemoveCurrentTrip}>Delete trip</button>}
           </div>
         </section>
+        {sidebarSettings(() => setModal("person"))}
+        <button
+          {...sidebarDrag.handleProps}
+          type="button"
+          className="sidebar-edge"
+          aria-label={sidebarOpen ? "Drag left or click to collapse sidebar" : "Drag right or click to expand sidebar"}
+          aria-expanded={sidebarOpen}
+          aria-controls="planner-sidebar"
+        />
       </aside>
       <section className="workspace">
         <header>
-          <button className="sidebar-toggle" aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"} title={sidebarOpen ? "Hide sidebar" : "Show sidebar"} aria-expanded={sidebarOpen} aria-controls="planner-sidebar" onClick={() => setSidebarOpen((open) => !open)}><PanelLeft size={20} aria-hidden="true"/></button>
-          <b className="mobile-logo"><Plane size={19} /> Miaki</b>
-          <label className="mobile-trip-picker">
-            <span>Trip</span>
-            <select aria-label="Current trip" value={activeTripId} onChange={(event) => switchTrip(event.target.value)}>
-              {trips.map((trip) => <option value={trip.id} key={trip.id}>{trip.id === activeTripId ? tripName : trip.tripName}</option>)}
-            </select>
-          </label>
+          <button className="sidebar-toggle" aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"} title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"} aria-expanded={sidebarOpen} aria-controls="planner-sidebar" onClick={() => setSidebarOpen((open) => !open)}><PanelLeft size={20} aria-hidden="true"/></button>
+          <button type="button" className="mobile-menu-toggle" aria-label="Open navigation menu" aria-controls="mobile-navigation" aria-expanded={mobileMenuOpen} aria-haspopup="dialog" onClick={openMobileMenu}><List size={20} aria-hidden="true" /></button>
+          {tab !== "Mia Budget" && <div className="trip-context">
+            <details className="trip-menu" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) event.currentTarget.open = false; }} onKeyDown={(event) => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
+              <summary aria-label="Select trip">{tripName}</summary>
+              <div className="trip-menu-panel" onClick={(event) => { if ((event.target as HTMLElement).closest("button")) event.currentTarget.closest("details")?.removeAttribute("open"); }}>
+                {trips.map((trip) => <button key={trip.id} className={trip.id === activeTripId ? "selected" : ""} aria-current={trip.id === activeTripId ? "true" : undefined} onClick={() => switchTrip(trip.id)}><span>{trip.id === activeTripId ? tripName : trip.tripName}</span>{trip.id === activeTripId && <Check size={16}/>}</button>)}
+                <div className="trip-menu-actions"><button onClick={() => setModal("rename-trip")}><Pencil size={17}/> Rename current trip</button><button onClick={() => setModal("trip")}><CirclePlus size={17}/> Create trip</button>{trips.length > 1 && <button onClick={requestRemoveCurrentTrip}><Trash2 size={17}/> Delete current trip</button>}</div>
+              </div>
+            </details>
+          </div>}
           <label className="search">
             <Search size={18} />
             <input
@@ -1022,21 +1097,7 @@ export default function Home() {
               placeholder="Search plans and places..."
             />
           </label>
-          <label className="timezone-picker">
-            <span>{liveTime}</span>
-            <select
-              aria-label="Trip timezone"
-              value={timezone}
-              onChange={(event) => setTimezone(event.target.value)}
-            >
-              {timezones.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          {(/unavailable|failed|error|not saved|offline/i.test(syncStatus)) && <span className="sync-state" role="status">{syncStatus}</span>}
+          {(/unavailable|failed|error|not saved|offline/i.test(syncStatus)) && <span className="sync-state" role="status" title={syncStatus}>{syncStatus}</span>}
           <div className="history-controls" role="group" aria-label="Change history">
             <button type="button" onClick={undoChange} disabled={!historyStatus.undo} aria-label="Undo last change" title="Undo (Ctrl/Cmd+Z)">
               <Undo2 size={17} />
@@ -1045,129 +1106,161 @@ export default function Home() {
               <Redo2 size={17} />
             </button>
           </div>
-          <button className="soft" aria-label="Add traveler" title="Add traveler" onClick={() => setModal("person")}>
-            <Users size={17} />
-          </button>
           <button className="primary" aria-label={tab === "Expenses" ? "Add expense" : "Add itinerary item"} title={tab === "Expenses" ? "Add expense" : "Add itinerary item"} onClick={() => { if (tab === "Expenses") setModal("expense"); else openPlanModal(); }}>
             <CirclePlus size={17} />
           </button>
         </header>
-        {tab !== "Mia Budget" && <div className="trip-context">
-          <span className="trip-context-title">{tab}</span>
-          <details className="trip-menu" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) event.currentTarget.open = false; }} onKeyDown={(event) => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
-            <summary aria-label="Select trip">{tripName}</summary>
-            <div className="trip-menu-panel" onClick={(event) => { if ((event.target as HTMLElement).closest("button")) event.currentTarget.closest("details")?.removeAttribute("open"); }}>
-              {trips.map((trip) => <button key={trip.id} className={trip.id === activeTripId ? "selected" : ""} aria-current={trip.id === activeTripId ? "true" : undefined} onClick={() => switchTrip(trip.id)}><span>{trip.id === activeTripId ? tripName : trip.tripName}</span>{trip.id === activeTripId && <Check size={16}/>}</button>)}
-              <div className="trip-menu-actions"><button onClick={() => setModal("rename-trip")}><Pencil size={17}/> Rename current trip</button><button onClick={() => setModal("trip")}><CirclePlus size={17}/> Create trip</button>{trips.length > 1 && <button onClick={requestRemoveCurrentTrip}><Trash2 size={17}/> Delete current trip</button>}</div>
-            </div>
-          </details>
-        </div>}
         {tab === "Overview" && (
-          <div className="page">
-            <section className="stats">
-              <Stat
-                icon={<Sparkles size={18} />}
-                label="ITINERARY"
-                value={`${plans.length + reservations.length}`}
-                sub="scheduled trip items"
-              />
-              <Stat
-                icon={<UserRound size={18} />}
-                label="TRAVELERS"
-                value={`${people.length}`}
-                sub="sharing this adventure"
-              />
-              <Stat
-                icon={<DollarSign size={18} />}
-                label="TOTAL SPENT"
-                value={cash(spent)}
-                sub={`${expenses.length} shared purchases`}
-              />
-              <Stat
-                icon={<Check size={18} />}
-                label="PACKING"
-                value={`${packed.length} / ${packing.length}`}
-                sub={`${Math.round((packed.length / packing.length) * 100) || 0}% ready to go`}
-              />
-            </section>
-            <section className="overview-center card">
-              <div className="overview-center-head">
-                <div><h2>Your trip at a glance</h2></div>
-                <div className="overview-jumps">
-                  <button onClick={() => setTab("Itinerary")}><CalendarDays size={17} /> Itinerary <b>{plans.length + reservations.length}</b></button>
-                  <button onClick={() => setTab("Expenses")}><BadgeDollarSign size={17} /> Expenses <b>{expenses.length}</b></button>
-                  <button onClick={() => setTab("Packing")}><Luggage size={17} /> Packing <b>{packing.length}</b></button>
-                </div>
+          <div className="page overview-dashboard">
+            <section aria-label="Trip shortcuts">
+              <div className="dashboard-section-title">
+                <h2>Trip shortcuts</h2>
+                <button type="button" className="dashboard-action" aria-label="Manage travelers" onClick={() => setModal("person")}><Users size={15} aria-hidden="true" /> {people.length} {people.length === 1 ? "traveler" : "travelers"}</button>
               </div>
-              <div className="overview-timeline">
-                <div className="preview-title"><div><small>{overviewShowsHistory ? "TRIP HISTORY" : "NEXT UP"}</small><b>{overviewShowsHistory ? "Your latest trip moments" : "Your trip in order"}</b></div><button onClick={() => setTab("Itinerary")}>Open full itinerary →</button></div>
-                {overviewTimeline.length ? overviewTimeline.map((entry) => <button className="overview-preview-row" key={`${entry.source}-${entry.item.id}`} onClick={() => { if (entry.source === "reservation" && entry.item.flightNumber) window.open(flightStatusUrl(entry.item.flightNumber), "_blank", "noopener,noreferrer"); else { rememberAgendaDate(entry.date); setCalendarView("agenda"); setTab("Itinerary"); } }}><span>{shortDate(entry.date)}</span><div><b><em className={`event-tag ${entry.kind.toLowerCase()}`}>{entry.kind}</em>{entry.source === "reservation" && entry.item.flightNumber ? <span className="flight-number">{entry.item.flightNumber} ↗</span> : ""}{entry.source === "reservation" && entry.item.flightNumber ? " · " : ""}{entry.title}</b><small><strong>{friendlyTime(entry.time)}{entry.source === "reservation" && entry.item.arrivalTime ? ` → ${friendlyTime(entry.item.arrivalTime)}` : ""}</strong>{entry.location ? ` · ${entry.location}` : ""}</small></div></button>) : <Empty text="Nothing is scheduled yet. Add the first item to your itinerary." />}
-              </div>
-              <div className="travel-essentials">
-                <div className="essentials-heading"><div><h3>Your bookings</h3></div><button onClick={() => openPlanModal()}><CirclePlus size={15} /> Add booking</button></div>
-                <div className="essential-grid">
-                  {[
-                    { key: "flight", title: "Flights", hint: "Departure and arrival", items: flightBookings },
-                    { key: "hotel", title: "Hotels & stays", hint: "Where you’re sleeping", items: hotelBookings },
-                    { key: "booking", title: "Tickets & bookings", hint: "Everything else reserved", items: otherBookings },
-                  ].map((group) => <section className={`essential-card ${group.key}`} key={group.key}>
-                    <header><i>{group.key === "flight" ? <Plane size={18} /> : group.key === "hotel" ? <HotelIcon size={18} /> : <Tickets size={18} />}</i><div><h4>{group.title}</h4><p>{group.hint}</p></div><b>{group.items.length}</b></header>
-                    <div>{group.items.length ? <>{group.items.slice(0, 3).map((item) => <button key={item.id} onClick={() => { if (item.flightNumber) window.open(flightStatusUrl(item.flightNumber), "_blank", "noopener,noreferrer"); else { rememberAgendaDate(item.date); setTab("Itinerary"); } }}><span><strong className={item.flightNumber ? "flight-number" : ""}>{item.flightNumber ? `${item.flightNumber} ↗` : item.title}</strong>{item.flightNumber && <small>{item.title}</small>}</span><em>{shortDate(item.date)} · {friendlyTime(item.time)}{item.arrivalTime ? ` → ${friendlyTime(item.arrivalTime)}` : ""}</em>{item.location && <small>{item.location}</small>}</button>)}{group.items.length > 3 && <button className="essential-more" onClick={() => setTab("Itinerary")}>+{group.items.length - 3} more · View all in itinerary</button>}</> : <p className="essential-empty">No {group.title.toLowerCase()} added yet.</p>}</div>
-                  </section>)}
-                </div>
+              <div className="dashboard-shortcuts">
+                {[
+                  { label: "Itinerary", icon: CalendarDays, detail: `${plans.length + reservations.length} scheduled items` },
+                  { label: "Expenses", icon: BadgeDollarSign, detail: `${cash(spent)} spent · ${expenses.length} purchases` },
+                  { label: "Packing", icon: Luggage, detail: `${packing.filter((item) => !packed.includes(item.id)).length} left to pack` },
+                  { label: "Photos", icon: Camera, detail: "Trip and personal albums" },
+                ].map(({ label, icon: Icon, detail }) => (
+                  <button type="button" key={label} className="dashboard-shortcut" onClick={() => setTab(label)}>
+                    <Icon size={19} aria-hidden="true" />
+                    <span><b>{label}</b><small>{detail}</small></span>
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </button>
+                ))}
               </div>
             </section>
-            <section className="twocol">
-              <div className="card">
-                <Title
-                  over={todayAgendaEntries.length ? liveDate.toUpperCase() : nextTripEntry ? "NEXT ON YOUR TRIP" : liveDate.toUpperCase()}
-                  title={todayAgendaEntries.length ? "Today’s schedule" : nextTripEntry ? new Date(`${nextTripEntry.date}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : "Nothing scheduled today"}
-                  action={
-                    <button onClick={() => setTab("Itinerary")}>
-                      Full itinerary →
-                    </button>
-                  }
-                />
-                <div className="live-status">
-                  <span className="live-dot" />
-                  <div>
-                    <small>{nextTodayEntry ? "UP NEXT TODAY" : nextTripEntry ? "AFTER TODAY" : "FREE FOR THE REST OF TODAY"}</small>
-                    <b>{featuredEntry?.title || "Nothing else planned"}</b>
-                    <p>
-                      {featuredEntry
-                        ? `${featuredEntry.date === todayKey ? "Today" : new Date(`${featuredEntry.date}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })} · ${friendlyTime(featuredEntry.time)}${featuredEntry.location ? ` · ${featuredEntry.location}` : ""}`
-                        : "Enjoy the free time"}
-                    </p>
-                  </div>
-                  <strong>{featuredEntry && featuredEntry.date !== todayKey ? shortDate(featuredEntry.date) : liveTime}</strong>
-                </div>
-                <div className="today-agenda">
-                  {todayAgendaEntries.length ? (
-                    todayAgendaEntries.map((entry) => <button className="overview-preview-row" key={`today-${entry.source}-${entry.item.id}`} onClick={() => { rememberAgendaDate(entry.date); setTab("Itinerary"); }}><span>{friendlyTime(entry.time)}</span><div><b><em className={`event-tag ${entry.kind.toLowerCase()}`}>{entry.kind}</em>{entry.title}</b><small>{entry.location || "No location added"}</small></div></button>)
-                  ) : (
-                    <Empty text={nextTripEntry ? `Nothing is scheduled today. Your next event is ${shortDate(nextTripEntry.date)}.` : "Nothing planned today—make it spontaneous!"} />
-                  )}
-                </div>
+            <section className="dashboard-packing" aria-labelledby="dashboard-packing-heading">
+              <div>
+                <h2 id="dashboard-packing-heading"><Check size={16} aria-hidden="true" /> Packing progress</h2>
+                <span>{packed.length} of {packing.length} packed</span>
               </div>
-              <div className="card settlement-mini">
-                <Title
-                  over="GROUP BALANCE"
-                  title="Who owes whom"
-                  action={
-                    <button onClick={() => setTab("Expenses")}>
-                      Settle up →
-                    </button>
-                  }
-                />
-                {accounts.payments.length ? (
-                  accounts.payments
-                    .slice(0, 3)
-                    .map((s) => (
-                      <SettlementRow key={`${s.from.id}-${s.to.id}`} s={s} />
-                    ))
+              <progress aria-labelledby="dashboard-packing-heading" value={packed.length} max={packing.length || 1} />
+            </section>
+            <div className="dashboard-columns">
+              <section className="dashboard-panel" aria-labelledby="dashboard-schedule-heading">
+                <header className="dashboard-panel-header">
+                  <h2 id="dashboard-schedule-heading">{overviewShowsHistory ? "Recent itinerary" : "Trip schedule"}</h2>
+                  <button type="button" className="dashboard-action" onClick={() => setTab("Itinerary")}>Full itinerary <ArrowRight size={15} aria-hidden="true" /></button>
+                </header>
+                {overviewTimeline.length ? (
+                  <ul className="dashboard-list">
+                    {overviewTimeline.map((entry) => {
+                      const flightNumber = entry.source === "reservation" ? entry.item.flightNumber : "";
+                      const arrivalTime = entry.source === "reservation" ? entry.item.arrivalTime : "";
+                      return (
+                        <li key={`${entry.source}-${entry.item.id}`}>
+                          <button type="button" className="dashboard-entry" onClick={() => {
+                            if (flightNumber) {
+                              window.open(flightStatusUrl(flightNumber), "_blank", "noopener,noreferrer");
+                            } else {
+                              rememberAgendaDate(entry.date);
+                              setCalendarView("agenda");
+                              setTab("Itinerary");
+                            }
+                          }}>
+                            <span className="dashboard-date">{shortDate(entry.date)}</span>
+                            <span className="dashboard-entry-copy">
+                              <b>{entry.title}</b>
+                              <small>{friendlyTime(entry.time)}{arrivalTime ? ` → ${friendlyTime(arrivalTime)}` : ""}{entry.location ? ` · ${entry.location}` : ""}</small>
+                            </span>
+                            <span className="dashboard-entry-end">
+                              <span>{flightNumber || entry.kind}</span>
+                              {flightNumber ? <ExternalLink size={14} aria-hidden="true" /> : <ArrowRight size={14} aria-hidden="true" />}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 ) : (
-                  <Empty text="Everyone is settled up. Nice!" />
+                  <p className="dashboard-empty">Nothing scheduled yet.</p>
                 )}
+              </section>
+              <div className="dashboard-aside">
+                <section className="dashboard-panel" aria-labelledby="dashboard-today-heading">
+                  <header className="dashboard-panel-header">
+                    <h2 id="dashboard-today-heading">Today</h2>
+                    <span className="dashboard-date">{liveDate}</span>
+                  </header>
+                  {todayAgendaEntries.length ? (
+                    <ul className="dashboard-list">
+                      {todayAgendaEntries.map((entry) => (
+                        <li key={`today-${entry.source}-${entry.item.id}`}>
+                          <button type="button" className="dashboard-entry dashboard-entry-today" onClick={() => {
+                            rememberAgendaDate(entry.date);
+                            setTab("Itinerary");
+                          }}>
+                            <span className="dashboard-date">{friendlyTime(entry.time)}</span>
+                            <span className="dashboard-entry-copy">
+                              <b>{entry.title}</b>
+                              {entry.location || entry === nextTodayEntry ? (
+                                <small>{entry === nextTodayEntry && <strong>Up next</strong>}{entry.location && entry === nextTodayEntry ? " · " : ""}{entry.location}</small>
+                              ) : null}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="dashboard-empty">{nextTripEntry ? `Nothing today. Next on ${shortDate(nextTripEntry.date)}.` : "Nothing scheduled today."}</p>
+                  )}
+                </section>
+                <section className="dashboard-panel dashboard-balance" aria-labelledby="dashboard-balance-heading">
+                  <header className="dashboard-panel-header">
+                    <h2 id="dashboard-balance-heading">Group balance</h2>
+                    <button type="button" className="dashboard-action" onClick={() => setTab("Expenses")}>Settle up <ArrowRight size={15} aria-hidden="true" /></button>
+                  </header>
+                  {accounts.payments.length ? (
+                    <div className="dashboard-balance-rows">
+                      {accounts.payments.slice(0, 3).map((s) => <SettlementRow key={`${s.from.id}-${s.to.id}`} s={s} />)}
+                    </div>
+                  ) : (
+                    <p className="dashboard-empty">Everyone is settled up.</p>
+                  )}
+                </section>
+              </div>
+            </div>
+            <section className="dashboard-panel dashboard-bookings" aria-labelledby="dashboard-bookings-heading">
+              <header className="dashboard-panel-header">
+                <h2 id="dashboard-bookings-heading">Bookings</h2>
+                <button type="button" className="dashboard-action" onClick={() => openPlanModal()}><CirclePlus size={16} aria-hidden="true" /> Add booking</button>
+              </header>
+              <div className="dashboard-booking-groups">
+                {[
+                  { title: "Flights", icon: Plane, items: flightBookings },
+                  { title: "Hotels & stays", icon: HotelIcon, items: hotelBookings },
+                  { title: "Tickets & other", icon: Tickets, items: otherBookings },
+                ].map(({ title, icon: Icon, items }) => (
+                  <section className="dashboard-booking-group" key={title}>
+                    <h3><Icon size={17} aria-hidden="true" /> {title} <span>{items.length}</span></h3>
+                    {items.length ? (
+                      <ul className="dashboard-list">
+                        {items.slice(0, 3).map((item) => (
+                          <li key={item.id}>
+                            <button type="button" className="dashboard-entry dashboard-booking" onClick={() => {
+                              if (item.flightNumber) {
+                                window.open(flightStatusUrl(item.flightNumber), "_blank", "noopener,noreferrer");
+                              } else {
+                                rememberAgendaDate(item.date);
+                                setTab("Itinerary");
+                              }
+                            }}>
+                              <span className="dashboard-entry-copy">
+                                <b>{item.title}</b>
+                                <small>{shortDate(item.date)} · {friendlyTime(item.time)}{item.arrivalTime ? ` → ${friendlyTime(item.arrivalTime)}` : ""}{item.location ? ` · ${item.location}` : ""}</small>
+                              </span>
+                              {item.flightNumber && <span className="dashboard-entry-end">{item.flightNumber}<ExternalLink size={13} aria-hidden="true" /></span>}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : <p className="dashboard-empty">None added yet.</p>}
+                    {items.length > 3 && <button type="button" className="dashboard-action dashboard-booking-more" onClick={() => setTab("Itinerary")}>View {items.length - 3} more <ArrowRight size={14} aria-hidden="true" /></button>}
+                  </section>
+                ))}
               </div>
             </section>
           </div>
@@ -1516,7 +1609,7 @@ export default function Home() {
                           <span>{item.text}</span>
                           <small>{packed.includes(item.id) ? "Packed" : "To pack"}</small>
                           <button className="edit" aria-label={`Edit ${item.text}`} onClick={(event) => { event.preventDefault(); setEditing({ type: "packing", item }); setModal("packing"); }}><Pencil size={14} /></button>
-                          <button aria-label={`Remove ${item.text}`} onClick={(event) => { event.preventDefault(); setPacking((value) => value.filter((entry) => entry.id !== item.id)); setPacked((value) => value.filter((id) => id !== item.id)); }}>×</button>
+                          <button aria-label={`Remove ${item.text}`} onClick={(event) => { event.preventDefault(); setPacking((value) => value.filter((entry) => entry.id !== item.id)); setPacked((value) => value.filter((id) => id !== item.id)); }}><X size={16} aria-hidden="true" /></button>
                         </label>
                       )) : <Empty text={`${owner.name} hasn’t added anything yet.`} />}
                     </div>
@@ -1544,6 +1637,8 @@ export default function Home() {
             </section>
           </div>
         )}
+        {tab === "Photos" && <Photos key={activeTripId} activeTripId={activeTripId}
+          trips={trips.map((trip) => ({ id: trip.id, name: trip.id === activeTripId ? tripName : trip.tripName }))} />}
         {tab === "Notes" && <Notes key={activeTripId} tripId={activeTripId} value={tripNotes} onChange={setTripNotes} syncStatus={syncStatus} />}
         {tab === "Mia Budget" && <Budget value={budget} onChange={setBudget} />}
       </section>
@@ -1799,18 +1894,33 @@ export default function Home() {
         </button>
       )}
       {toast && <div className="toast">✓ {toast}</div>}
-      <nav className="mobile-nav">
-        {nav.map((n, i) => (
-          <button
-            className={tab === n ? "active" : ""}
-            key={n}
-            onClick={() => setTab(n)}
-          >
-              <span>{[<Compass key="o" />, <CalendarDays key="i" />, <BadgeDollarSign key="e" />, <Luggage key="p" />, <NotebookPen key="n" />, <ClipboardList key="a" />, <WalletCards key="b" />][i]}</span>
-            {n}
-          </button>
-        ))}
+      <nav className="mobile-nav" aria-label="Primary mobile navigation">
+        {nav.slice(0, 4).map((name, index) => {
+          const Icon = navIcons[index];
+          return <button type="button" key={name} className={tab === name ? "active" : ""} aria-current={tab === name ? "page" : undefined} onClick={() => setTab(name)}>
+            <span><Icon aria-hidden="true" /></span>{name}
+          </button>;
+        })}
+        <button type="button" className={!nav.slice(0, 4).includes(tab) ? "active" : ""} aria-controls="mobile-navigation" aria-expanded={mobileMenuOpen} aria-haspopup="dialog" onClick={openMobileMenu}>
+          <span><List aria-hidden="true" /></span>More
+        </button>
       </nav>
+      <dialog id="mobile-navigation" className="mobile-navigation" ref={mobileMenu} aria-label="Navigation menu"
+        onClose={() => setMobileMenuOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget && event.clientX > event.currentTarget.getBoundingClientRect().right) event.currentTarget.close();
+        }}>
+        <button type="button" className="mobile-navigation-close" aria-label="Close navigation menu" onClick={() => mobileMenu.current?.close()}><X size={20} aria-hidden="true" /></button>
+        <nav aria-label="Planner pages">
+          {nav.map((name, index) => {
+            const Icon = navIcons[index];
+            return <button type="button" key={name} aria-current={tab === name ? "page" : undefined} onClick={() => { setTab(name); mobileMenu.current?.close(); }}>
+              <Icon size={20} aria-hidden="true" />{name}
+            </button>;
+          })}
+        </nav>
+        {sidebarSettings(() => { mobileMenu.current?.close(); setModal("person"); })}
+      </dialog>
     </main>
   );
 }
@@ -1836,28 +1946,6 @@ function Title({
       </div>
       {action}
     </div>
-  );
-}
-function Stat({
-  icon,
-  label,
-  value,
-  sub,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  sub: string;
-}) {
-  return (
-    <article>
-      <i>{icon}</i>
-      <div>
-        <small>{label}</small>
-        <b>{value}</b>
-        <p>{sub}</p>
-      </div>
-    </article>
   );
 }
 function Progress({ n }: { n: number }) {

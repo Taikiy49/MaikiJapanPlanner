@@ -1,0 +1,377 @@
+/* Screen palette for the planner. Existing print layouts retain their light colors. */
+@media screen {
+  :root {
+    color-scheme: dark;
+    --app-bg: #0b1423;
+    --app-surface: #111e30;
+    --app-surface-raised: #18283d;
+    --app-border: #2a3c52;
+    --app-control-border: #58718d;
+    --app-text: #edf4ff;
+    --app-muted: #aebfd3;
+    --app-accent: #8bc3ff;
+    --app-selected: #1c3655;
+    --app-input: #0e1929;
+    --app-primary: #3066a2;
+    --app-primary-hover: #3976b9;
+    --app-danger: #ffadb7;
+    --app-success: #93e2c6;
+    --ink: var(--app-text);
+    --muted: var(--app-muted);
+    --line: var(--app-border);
+    --paper: var(--app-surface);
+    --cream: var(--app-bg);
+    --navy-tint: var(--app-selected);
+    --navy-secondary: var(--app-muted);
+    --navy-focus: var(--app-accent);
+    --shadow: none;
+  }
+
+  html, body {
+    background: var(--app-bg);
+    color: var(--app-text);
+    scrollbar-color: #4a6581 var(--app-bg);
+  }
+
+  body { font-size: 14px; line-height: 1.45; }
+  a { color: var(--app-accent); }
+  input, textarea, select { accent-color: var(--app-accent); }
+  ::placeholder { color: var(--app-muted); opacity: .85; }
+  ::selection { background: #315e8a; color: #fff; }
+
+  .shell {
+    --section-gap: 14px;
+    --panel-padding: 14px;
+  }
+
+  .shell .page {
+    max-width: 1720px;
+    padding: 16px clamp(14px, 2vw, 28px) 64px;
+    animation: none;
+  }
+
+  .shell :is(.card, .hero, .stats, .month-calendar, .week-calendar-wrap, .unified-day) {
+    background-color: var(--app-surface);
+    border-color: var(--app-border);
+    border-radius: 10px;
+    box-shadow: none;
+  }
+
+  .shell .card:hover { background-color: var(--app-surface); border-color: var(--app-border); }
+  .shell .card :is(h2, h3, h4), .shell .title h2 { color: var(--app-text); }
+  .shell :is(.card h2, .title h2) { font-size: 17px; line-height: 1.3; letter-spacing: -.02em; }
+  .shell .title { margin-bottom: 12px; }
+  .shell .title p, .shell .empty { color: var(--app-muted); }
+
+  .shell .primary {
+    min-height: 36px;
+    padding: 7px 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: var(--app-primary);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 650;
+    box-shadow: none;
+  }
+
+  .shell .primary:hover:not(:disabled) { background: var(--app-primary-hover); transform: none; }
+  .shell .primary:disabled { opacity: .5; cursor: not-allowed; }
+
+  .shell :is(.soft, .heart, .icon-button) {
+    min-height: 36px;
+    border: 1px solid var(--app-border);
+    border-radius: 7px;
+    background: var(--app-surface);
+    color: var(--app-text);
+    box-shadow: none;
+  }
+
+  .shell :is(.soft, .heart, .icon-button):hover:not(:disabled) {
+    background: var(--app-surface-raised);
+    border-color: var(--app-control-border);
+    color: var(--app-accent);
+    transform: none;
+  }
+
+  .shell .page :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea),
+  .shell .modal :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+    background: var(--app-input);
+    border-color: var(--app-control-border);
+    color: var(--app-text);
+  }
+
+  .shell :is(button, a, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 2px;
+  }
+
+  .shell > aside {
+    padding-block: 14px;
+    background: var(--app-surface);
+    border-right: 1px solid var(--app-border);
+    color: var(--app-text);
+  }
+
+  .shell aside .brand { padding-bottom: 12px; }
+  .shell aside .brand b { font-size: 16px; }
+  .shell aside .brand > i { color: var(--app-accent); }
+  .shell aside nav { gap: 4px; }
+  .shell aside:not([data-sidebar-dragging]) nav { overflow-y: auto; }
+
+  .shell aside nav button {
+    min-height: 40px;
+    border: 1px solid transparent;
+    color: var(--app-muted);
+    font-size: 13px;
+  }
+
+  .shell aside nav button:hover {
+    background: var(--app-surface-raised);
+    color: var(--app-text);
+  }
+
+  .shell aside nav button.active {
+    background: var(--app-selected);
+    border-color: #2d4b6c;
+    color: var(--app-text);
+    box-shadow: none;
+  }
+
+  .shell aside nav button.active svg { color: var(--app-accent); }
+  .shell aside .sidebar-edge::after { background: #506b88; }
+
+  .shell .workspace > header {
+    min-height: 60px;
+    gap: 8px;
+    padding: 8px clamp(14px, 2vw, 28px);
+    background: var(--app-surface);
+    border-bottom: 1px solid var(--app-border);
+    color: var(--app-text);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .shell .workspace > header :is(.search, .timezone-picker) {
+    min-height: 36px;
+    height: 36px;
+    padding-inline: 9px;
+    border-color: var(--app-control-border);
+    border-radius: 7px;
+    background: var(--app-input);
+    color: var(--app-muted);
+  }
+
+  .shell .workspace > header .search { flex: 1 1 260px; max-width: 420px; }
+  .shell .workspace > header .search input { background: transparent; color: var(--app-text); }
+  .shell .workspace > header .search:focus-within { border-color: var(--app-accent); }
+  .shell .workspace > header .search input:focus-visible { outline: none; }
+  .shell .workspace > header .timezone-picker select { color: var(--app-text); background: var(--app-input); }
+  .shell .workspace > header :is(.sidebar-toggle, .mobile-menu-toggle, .history-controls) {
+    background: var(--app-input);
+    border-color: var(--app-control-border);
+    border-radius: 7px;
+    color: var(--app-muted);
+  }
+  .shell .workspace > header :is(.sidebar-toggle, .mobile-menu-toggle):hover { background: var(--app-selected); color: var(--app-accent); }
+  .shell .workspace > header .history-controls button { color: var(--app-muted); }
+  .shell .workspace > header .history-controls button:hover:not(:disabled) { background: var(--app-selected); color: var(--app-accent); transform: none; }
+  .shell .workspace > header > .primary { background: var(--app-primary); border-color: transparent; }
+  .shell .workspace > header > .primary:hover { background: var(--app-primary-hover); }
+  .shell .workspace > header > .sync-state { background: #35283a; color: var(--app-danger); }
+  .shell .workspace > header :is(button, input, select):focus-visible { outline-color: var(--app-accent); }
+
+  .shell .workspace > header .trip-context {
+    display: block;
+    flex: 0 1 215px;
+    min-width: 0;
+    max-width: 215px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .shell .trip-menu summary {
+    min-height: 36px;
+    overflow: hidden;
+    padding: 7px 10px;
+    border-color: var(--app-control-border);
+    border-radius: 7px;
+    background: var(--app-input);
+    color: var(--app-text);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .shell .trip-menu-panel {
+    background: var(--app-surface);
+    border-color: var(--app-control-border);
+    border-radius: 9px;
+    box-shadow: 0 12px 32px #0005;
+  }
+
+  .shell .trip-menu-panel button { color: var(--app-text); }
+  .shell .trip-menu-panel :is(button:hover, .selected) { background: var(--app-selected); color: var(--app-accent); }
+  .shell .trip-menu-actions { border-color: var(--app-border); }
+
+  .shell :is(.modal, .confirm-dialog) {
+    border: 1px solid var(--app-control-border);
+    border-radius: 11px;
+    background: var(--app-surface);
+    color: var(--app-text);
+    box-shadow: 0 20px 64px #0006;
+  }
+
+  .shell .modal::before { display: none; }
+  .shell :is(.modal, .confirm-dialog) h2 { color: var(--app-text); }
+  .shell :is(.modal, .confirm-dialog) > p { color: var(--app-muted); }
+  .shell :is(.modal .close, .confirm-close) { background: var(--app-surface-raised); color: var(--app-text); }
+  .shell .confirm-warning { background: #35283a; color: var(--app-danger); }
+  .shell .modal :is(form > label, .formrow > label, fieldset) { color: var(--app-text); }
+  .shell .modal fieldset, .shell .confirm-impact { background: var(--app-input); border-color: var(--app-border); }
+  .shell .confirm-impact span { color: var(--app-muted); }
+  .shell :is(.confirm-impact b, .confirm-dialog > small) { color: var(--app-danger); }
+  .shell .confirm-actions .cancel { background: var(--app-surface-raised); border-color: var(--app-control-border); color: var(--app-text); }
+  .shell .confirm-actions .cancel:hover { background: var(--app-selected); }
+  .shell .assistant-panel .prompt-chips button {
+    background: var(--app-surface-raised);
+    border-color: var(--app-control-border);
+    color: var(--app-accent);
+  }
+  .shell .backdrop { background: #060d19bb; backdrop-filter: blur(4px); }
+  .shell .ai-fab, .shell .toast {
+    background: var(--app-surface-raised);
+    border: 1px solid var(--app-control-border);
+    border-radius: 9px;
+    color: var(--app-text);
+    box-shadow: 0 8px 24px #0004;
+  }
+  .shell .ai-fab :is(i, svg) { color: var(--app-accent); }
+}
+
+@media screen and (min-width: 901px) {
+  .shell .workspace > header .trip-context { flex-shrink: 2; }
+  .shell .trip-menu-panel { inset-inline: 0 auto; }
+}
+
+@media screen and (min-width: 901px) and (max-width: 1260px) {
+  .shell .workspace > header .timezone-picker > span { display: none; }
+  .shell .workspace > header .sync-state { max-width: 85px; }
+}
+
+@media screen and (max-width: 900px) {
+  .shell > aside { display: none; }
+  .shell .workspace > header {
+    min-height: 0;
+    padding: 8px 12px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .shell .workspace > header > .mobile-menu-toggle { order: 0; }
+  .shell .workspace > header .trip-context { order: 1; flex: 1 1 80px; max-width: none; }
+  .shell .workspace > header .trip-menu { max-width: none; }
+  .shell .trip-menu-panel { inset-inline: 0 auto; width: min(320px, calc(100vw - 74px)); }
+  .shell .workspace > header .history-controls { order: 2; }
+  .shell .workspace > header > .primary { order: 3; }
+  .shell .workspace > header > .soft { display: none; }
+  .shell .workspace > header .search { order: 4; flex: 1 1 calc(100% - 124px); max-width: none; }
+  .shell .workspace > header .timezone-picker { order: 5; flex: 0 0 112px; margin: 0; }
+  .shell .workspace > header .timezone-picker > span { display: none; }
+  .shell .workspace > header .timezone-picker select { width: 100%; min-width: 0; }
+  .shell.budget-workspace .workspace > header { justify-content: space-between; }
+  .shell .workspace > header .sync-state { order: 6; max-width: 100%; }
+  .shell .workspace > header :is(.search, .timezone-picker, .history-controls, .trip-menu summary) {
+    min-height: 44px;
+  }
+  .shell .workspace > header :is(.history-controls button, .mobile-menu-toggle, .primary) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .shell .workspace > header :is(.search input, .timezone-picker select) { font-size: 16px; }
+  .shell .page { padding: 12px 12px calc(88px + env(safe-area-inset-bottom)); }
+
+  .shell .ai-fab { bottom: calc(70px + env(safe-area-inset-bottom)); }
+
+  .shell .mobile-nav, .shell .mobile-navigation {
+    background: var(--app-surface);
+    border-color: var(--app-border);
+    color: var(--app-text);
+  }
+  .shell .mobile-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    height: calc(62px + env(safe-area-inset-bottom));
+    padding: 3px 4px env(safe-area-inset-bottom);
+    border-top: 1px solid var(--app-border);
+  }
+  .shell .mobile-nav button {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--app-muted);
+    font-size: 11px;
+  }
+  .shell .mobile-nav button.active::before { display: none; }
+  .shell .mobile-nav button.active,
+  .shell .mobile-navigation nav button[aria-current="page"] {
+    background: var(--app-selected);
+    color: var(--app-accent);
+  }
+  .shell .mobile-navigation-close, .shell .mobile-navigation nav button:hover { background: var(--app-surface-raised); }
+  .shell .mobile-navigation nav button { min-height: 44px; }
+}
+
+@media screen and (max-width: 900px) and (pointer: coarse) {
+  .shell .page :is(.primary, .soft), .shell .trip-menu-panel button { min-height: 44px; }
+}
+
+@media screen and (min-width: 520px) and (max-width: 900px) {
+  .shell .workspace > header .search { flex-basis: calc(100% - 230px); }
+  .shell .workspace > header .timezone-picker { flex-basis: 216px; }
+  .shell .workspace > header .timezone-picker > span { display: inline; white-space: nowrap; }
+}
+
+@media screen {
+  .shell .sidebar-settings {
+    display: grid;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--app-border);
+  }
+  .shell .sidebar-settings .timezone-picker {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    padding: 8px;
+    border: 1px solid var(--app-border);
+    border-radius: 7px;
+    background: var(--app-input);
+    color: var(--app-muted);
+  }
+  .shell .sidebar-settings .timezone-picker select {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    background: transparent;
+    color: var(--app-text);
+  }
+  .shell .sidebar-settings .soft { justify-content: flex-start; gap: 8px; padding: 6px 8px; }
+  .shell.sidebar-closed aside .sidebar-settings .soft { justify-content: center; padding-inline: 0; }
+  .shell.sidebar-closed aside .sidebar-settings .soft span { display: none; }
+  .shell.sidebar-closed aside .timezone-picker { padding-inline: 0; text-align: center; }
+  .shell.sidebar-closed aside .timezone-picker > span { font-size: 10px; }
+  .shell.sidebar-closed aside .timezone-picker select { font-size: 10px; }
+  .shell .mobile-navigation[open] { display: flex; flex-direction: column; }
+  .shell .mobile-navigation .sidebar-settings { padding-top: 12px; }
+  .shell .mobile-navigation .sidebar-settings :is(select, button) { min-height: 44px; font-size: 16px; }
+}
+
+@media screen and (max-width: 900px) {
+  .shell .workspace > header .search { flex-basis: 100%; }
+}

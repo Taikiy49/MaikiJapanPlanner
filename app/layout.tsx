@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./refinement.css";
+import "./workspace.css";
+import "./detail-theme.css";
 
 export const metadata: Metadata = {
   title: "Miaki",
