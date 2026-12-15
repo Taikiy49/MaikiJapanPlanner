@@ -1304,7 +1304,7 @@ export default function Home() {
                       <article className="agenda-item activity" key={`plan-${entry.item.id}`}>
                         <div className="agenda-time"><b>{entry.item.hoursPending ? "Hours pending" : friendlyTime(entry.item.time)}</b>{entry.item.endTime && <small>until {friendlyTime(entry.item.endTime)}{entry.item.time && minutesFromTime(entry.item.endTime) <= minutesFromTime(entry.item.time) ? " (+1 day)" : ""}</small>}</div>
                         <div className="agenda-copy"><h3>{entry.item.title}</h3>{entry.item.place && <p>{entry.item.place}</p>}{entry.item.notes && <p className="itinerary-entry-note">{entry.item.notes}</p>}</div>
-                        <span className="agenda-category">{entry.item.type}</span>
+                        <span className="agenda-category" data-category={entry.item.type}>{entry.item.type}</span>
                         <button className="edit" aria-label={`Edit ${entry.item.title}`} onClick={() => editItinerary(entry.item, "plan")}><Pencil size={15} /></button>
                         <button className={`check ${entry.item.done ? "done" : ""}`} aria-label={`Mark ${entry.item.title} complete`} onClick={() => setPlans((value) => value.map((item) => item.id === entry.item.id ? { ...item, done: !item.done } : item))}>{entry.item.done ? "✓" : ""}</button>
                       </article>
@@ -1312,7 +1312,7 @@ export default function Home() {
                       <article className={`agenda-item booking ${entry.item.kind.toLowerCase()}`} key={`reservation-${entry.item.id}`}>
                         <div className="agenda-time"><b>{friendlyTime(entry.item.time)}</b>{entry.item.arrivalTime && <small>to {friendlyTime(entry.item.arrivalTime)}</small>}</div>
                         <div className="agenda-copy"><h3>{entry.item.title}</h3>{entry.item.location && <p>{entry.item.location}</p>}{entry.item.flightNumber && <small>Flight <a className="flight-number" href={flightStatusUrl(entry.item.flightNumber)} target="_blank" rel="noreferrer" aria-label={`Open live status for flight ${entry.item.flightNumber}`}>{entry.item.flightNumber} ↗</a></small>}{entry.item.confirmation && <small>Confirmation: {entry.item.confirmation}</small>}{entry.item.notes && <p className="itinerary-entry-note">{entry.item.notes}</p>}</div>
-                        <span className="agenda-category">{entry.item.kind}</span>
+                        <span className="agenda-category" data-category={entry.item.kind}>{entry.item.kind}</span>
                         <button className="edit" aria-label={`Edit ${entry.item.title}`} onClick={() => editItinerary(entry.item, "reservation")}><Pencil size={15} /></button>
                       </article>
                     ))}
