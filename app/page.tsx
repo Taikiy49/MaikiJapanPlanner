@@ -961,7 +961,7 @@ export default function Home() {
   async function askAssistant(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const question = aiQuestion.trim();
-    if (!question) return;
+    if (!question || aiBusy) return;
     setAiBusy(true);
     setAiAnswer("");
     try {
@@ -1805,7 +1805,17 @@ export default function Home() {
                   {["What am I forgetting?", "Find schedule problems", "Make today easier", "Check our bookings"].map((prompt) => <button key={prompt} onClick={() => setAiQuestion(prompt)}>{prompt}</button>)}
                 </div>
                 <form onSubmit={askAssistant}>
-                  <label>Ask about this trip<textarea value={aiQuestion} onChange={(event) => setAiQuestion(event.target.value)} placeholder="What should we double-check before leaving?" required /></label>
+                  <label>Ask about this trip<textarea
+                    value={aiQuestion}
+                    onChange={(event) => setAiQuestion(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+                      event.preventDefault();
+                      if (!event.repeat && !aiBusy) event.currentTarget.form?.requestSubmit();
+                    }}
+                    placeholder="What should we double-check before leaving?"
+                    required
+                  /></label>
                   <button className="primary" disabled={aiBusy}>{!aiBusy && <WandSparkles size={16} />}{aiBusy ? "Checking your trip…" : "Ask Miaki"}</button>
                 </form>
                 {aiAnswer && <div className="assistant-answer"><i><WandSparkles size={16} /></i><p>{aiAnswer}</p></div>}
