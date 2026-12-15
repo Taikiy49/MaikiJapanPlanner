@@ -9,7 +9,7 @@ import Photos from "./photos";
 import { itineraryDates } from "@/lib/itinerary";
 import { BudgetData, emptyBudget } from "@/lib/budget";
 import {
-  AlertTriangle, ArrowLeft, ArrowRight, BadgeDollarSign, CalendarDays, Camera, Columns3, List, CirclePlus, Compass, ExternalLink, Hotel as HotelIcon,
+  AlertTriangle, ArrowLeft, ArrowRight, BadgeDollarSign, CalendarDays, Camera, ChevronDown, Columns3, List, CirclePlus, Compass, ExternalLink, Hotel as HotelIcon,
   Car, Check, NotebookPen, PanelLeft, ClipboardList, DollarSign, Download, Luggage, Pencil, Plane, Printer, Redo2, Search, ShoppingBag,
   Sparkles, Tickets, TrainFront, Trash2, Undo2, Users, Utensils, WalletCards, WandSparkles, X,
 } from "lucide-react";
@@ -1081,7 +1081,7 @@ export default function Home() {
           <button type="button" className="mobile-menu-toggle" aria-label="Open navigation menu" aria-controls="mobile-navigation" aria-expanded={mobileMenuOpen} aria-haspopup="dialog" onClick={openMobileMenu}><List size={20} aria-hidden="true" /></button>
           {tab !== "Mia Budget" && <div className="trip-context">
             <details className="trip-menu" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) event.currentTarget.open = false; }} onKeyDown={(event) => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
-              <summary aria-label="Select trip">{tripName}</summary>
+              <summary aria-label="Select trip"><span>{tripName}</span><ChevronDown size={17} aria-hidden="true" /></summary>
               <div className="trip-menu-panel" onClick={(event) => { if ((event.target as HTMLElement).closest("button")) event.currentTarget.closest("details")?.removeAttribute("open"); }}>
                 {trips.map((trip) => <button key={trip.id} className={trip.id === activeTripId ? "selected" : ""} aria-current={trip.id === activeTripId ? "true" : undefined} onClick={() => switchTrip(trip.id)}><span>{trip.id === activeTripId ? tripName : trip.tripName}</span>{trip.id === activeTripId && <Check size={16}/>}</button>)}
                 <div className="trip-menu-actions"><button onClick={() => setModal("rename-trip")}><Pencil size={17}/> Rename current trip</button><button onClick={() => setModal("trip")}><CirclePlus size={17}/> Create trip</button>{trips.length > 1 && <button onClick={requestRemoveCurrentTrip}><Trash2 size={17}/> Delete current trip</button>}</div>

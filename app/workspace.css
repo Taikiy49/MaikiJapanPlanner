@@ -375,3 +375,18 @@
 @media screen and (max-width: 900px) {
   .shell .workspace > header .search { flex-basis: 100%; }
 }
+
+.shell .trip-menu > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  list-style: none;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.trip-menu > summary::-webkit-details-marker { display: none; }
+.trip-menu > summary > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.trip-menu > summary > svg { flex: none; }
+.trip-menu[open] > summary > svg { transform: rotate(180deg); }
