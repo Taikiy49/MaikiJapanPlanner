@@ -1113,10 +1113,6 @@ export default function Home() {
         {tab === "Overview" && (
           <div className="page overview-dashboard">
             <section aria-label="Trip shortcuts">
-              <div className="dashboard-section-title">
-                <h2>Trip shortcuts</h2>
-                <button type="button" className="dashboard-action" aria-label="Manage travelers" onClick={() => setModal("person")}><Users size={15} aria-hidden="true" /> {people.length} {people.length === 1 ? "traveler" : "travelers"}</button>
-              </div>
               <div className="dashboard-shortcuts">
                 {[
                   { label: "Itinerary", icon: CalendarDays, detail: `${plans.length + reservations.length} scheduled items` },
