@@ -70,12 +70,12 @@
   .shell .unified-itinerary .itinerary-board .agenda-item {
     grid-template-columns: minmax(0, 1fr) auto 32px 32px;
   }
-  .agenda-category[data-category="Flight"] { --badge-ink: #8fd3ff; --badge-bg: #163956; }
-  .agenda-category[data-category="Hotel"] { --badge-ink: #d1b6ff; --badge-bg: #392b55; }
-  .agenda-category[data-category="Activity"] { --badge-ink: #78e6bd; --badge-bg: #123e37; }
-  .agenda-category:is([data-category="Dining"], [data-category="Food"]) { --badge-ink: #ffd18a; --badge-bg: #49341c; }
-  .agenda-category[data-category="Tickets"] { --badge-ink: #ffaacf; --badge-bg: #4b253f; }
-  .agenda-category:is([data-category="Transport"], [data-category="Travel"]) { --badge-ink: #78e3ed; --badge-bg: #113d49; }
+  .agenda-category[data-category="Flight"] { --badge-ink: var(--trip-sky); --badge-bg: #163956; }
+  .agenda-category[data-category="Hotel"] { --badge-ink: var(--trip-lavender); --badge-bg: #392b55; }
+  .agenda-category[data-category="Activity"] { --badge-ink: var(--trip-mint); --badge-bg: #123e37; }
+  .agenda-category:is([data-category="Dining"], [data-category="Food"]) { --badge-ink: var(--trip-amber); --badge-bg: #49341c; }
+  .agenda-category[data-category="Tickets"] { --badge-ink: var(--trip-pink); --badge-bg: #4b253f; }
+  .agenda-category:is([data-category="Transport"], [data-category="Travel"]) { --badge-ink: var(--trip-teal); --badge-bg: #113d49; }
   .shell .unified-itinerary .agenda-category {
     color: var(--badge-ink, #cfdaea);
     background: var(--badge-bg, #2a394d);
@@ -424,4 +424,24 @@
   font-style: normal;
   letter-spacing: .04em;
   text-transform: uppercase;
+}
+
+@media screen {
+  .shell {
+    --trip-sky: #8fd3ff;
+    --trip-lavender: #d1b6ff;
+    --trip-mint: #78e6bd;
+    --trip-amber: #ffd18a;
+    --trip-pink: #ffaacf;
+    --trip-teal: #78e3ed;
+  }
+
+  .shell :is(aside nav, .mobile-nav, .mobile-navigation nav, .dashboard-shortcut, .dashboard-booking-group h3, .expenses .expense > i) {
+    & .lucide-badge-dollar-sign { color: var(--trip-mint); }
+    & :is(.lucide-luggage, .lucide-hotel) { color: var(--trip-lavender); }
+    & :is(.lucide-camera, .lucide-tickets) { color: var(--trip-pink); }
+    & :is(.lucide-notebook-pen, .lucide-utensils) { color: var(--trip-amber); }
+    & :is(.lucide-wallet-cards, .lucide-train-front) { color: var(--trip-teal); }
+    & :is(.lucide-plane, .lucide-calendar-days, .lucide-compass, .lucide-shopping-bag) { color: var(--trip-sky); }
+  }
 }
