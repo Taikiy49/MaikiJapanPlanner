@@ -513,3 +513,27 @@
     color: var(--app-text);
   }
 }
+
+/* Put the gutter inside each row so its background reaches the card edges. */
+@media screen {
+  .shell .card:is(.audit-card, .expenses, .traveler-pack-card, .links-card) {
+    padding-inline: 0;
+    padding-bottom: 0;
+    overflow: clip;
+  }
+  .shell .audit-card :is(.audit-head, .audit-entry, .audit-empty),
+  .shell .payer-lists .expenses > :is(h2, .expense, p),
+  .shell .traveler-pack-card > header,
+  .shell .traveler-pack-card .pack-list > :is(label, .empty),
+  .shell .links-card > div {
+    padding-inline: var(--panel-padding);
+  }
+  .shell .traveler-pack-card > .progress {
+    margin-inline: var(--panel-padding);
+    width: auto;
+  }
+  .shell .links-card > div:not(.title),
+  .shell .traveler-pack-card .pack-list > label {
+    border-radius: 0;
+  }
+}
