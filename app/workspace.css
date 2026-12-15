@@ -361,7 +361,7 @@
     font-size: 15px;
     font-weight: 600;
   }
-  .shell .sidebar-settings .timezone-picker select {
+  .shell .sidebar-settings .timezone-picker .zone-trigger {
     width: 100%;
     max-width: none;
     min-width: 0;
@@ -373,7 +373,7 @@
   .shell.sidebar-closed aside .sidebar-settings .soft span { display: none; }
   .shell.sidebar-closed aside .timezone-picker { padding-inline: 0; text-align: center; }
   .shell.sidebar-closed aside .timezone-picker > span { font-size: 10px; }
-  .shell.sidebar-closed aside .timezone-picker select { font-size: 10px; }
+  .shell.sidebar-closed aside .timezone-picker .zone-trigger { font-size: 10px; }
   .shell .mobile-navigation[open] { display: flex; flex-direction: column; }
   .shell .mobile-navigation .sidebar-settings { padding-top: 12px; }
   .shell .mobile-navigation .sidebar-settings :is(select, button) { min-height: 44px; font-size: 16px; }
@@ -397,3 +397,33 @@
 .trip-menu > summary > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .trip-menu > summary > svg { flex: none; }
 .trip-menu[open] > summary > svg { transform: rotate(180deg); }
+
+.shell .sidebar-settings .zone-trigger,
+.shell .zone-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-text);
+  font: inherit;
+  font-size: 14px;
+}
+.zone-trigger span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.zone-trigger svg { flex: none; transform: rotate(180deg); }
+.zone-trigger:has(+ :popover-open) svg { transform: none; }
+.shell .zone-options {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--app-control-border);
+  border-radius: 8px;
+  background: var(--app-surface);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.shell .zone-options button { width: 100%; padding: 9px 10px; border-radius: 5px; }
+.shell .zone-options button:is(:hover, :focus-visible, [aria-pressed=true]) { background: var(--app-selected); color: var(--app-accent); }

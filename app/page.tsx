@@ -993,22 +993,39 @@ export default function Home() {
   }
   const navIcons = [Compass, CalendarDays, BadgeDollarSign, Luggage, Camera, NotebookPen, ClipboardList, WalletCards];
 
-  const sidebarSettings = (openTravelers: () => void) => (
+  const sidebarSettings = (menuId: string, openTravelers: () => void) => (
     <div className="sidebar-settings">
-  <label className="timezone-picker" title={liveTime}>
-            <span>{liveTime}</span>
-            <select
-              aria-label="Trip timezone"
-              value={timezone}
-              onChange={(event) => setTimezone(event.target.value)}
-            >
-              {timezones.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+      <div className="timezone-picker">
+        <span>{liveTime}</span>
+        <button type="button" className="zone-trigger" aria-label={`Trip timezone, ${timezoneLabel}`} popoverTarget={menuId}>
+          <span>{timezoneLabel}</span><ChevronDown size={16} aria-hidden="true" />
+        </button>
+        <div id={menuId} popover="auto" className="zone-options" role="group" aria-label="Choose time zone"
+          onBeforeToggle={event => {
+            if (event.newState !== "open") return;
+            const menu = event.currentTarget;
+            const rect = menu.previousElementSibling!.getBoundingClientRect();
+            const width = Math.min(Math.max(rect.width, 176), window.innerWidth - 16);
+            Object.assign(menu.style, {
+              width: width + "px",
+              left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)) + "px",
+              bottom: window.innerHeight - rect.top + 6 + "px",
+              maxHeight: Math.max(0, rect.top - 14) + "px",
+            });
+          }}>
+          {timezones.map(([value, label]) => (
+            <button type="button" key={value} aria-pressed={timezone === value}
+              onClick={event => {
+                const menu = event.currentTarget.parentElement!;
+                menu.hidePopover();
+                (menu.previousElementSibling as HTMLButtonElement).focus();
+                setTimezone(value);
+              }}>
+              {label}{timezone === value && <Check size={16} aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+      </div>
   <button type="button" className="soft" aria-label="Manage travelers" title="Manage travelers" onClick={openTravelers}>
     <Users size={17} aria-hidden="true" /><span>Travelers</span>
   </button>
@@ -1065,7 +1082,7 @@ export default function Home() {
             {trips.length > 1 && <button className="delete-trip" onClick={requestRemoveCurrentTrip}>Delete trip</button>}
           </div>
         </section>
-        {sidebarSettings(() => setModal("person"))}
+        {sidebarSettings("desktop-zones", () => setModal("person"))}
         <button
           {...sidebarDrag.handleProps}
           type="button"
@@ -1915,7 +1932,7 @@ export default function Home() {
             </button>;
           })}
         </nav>
-        {sidebarSettings(() => { mobileMenu.current?.close(); setModal("person"); })}
+        {sidebarSettings("mobile-zones", () => { mobileMenu.current?.close(); setModal("person"); })}
       </dialog>
     </main>
   );
