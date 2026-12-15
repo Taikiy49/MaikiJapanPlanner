@@ -1277,13 +1277,21 @@ export default function Home() {
                 <button aria-label="Scroll to later days" onClick={() => itineraryBoard.current?.scrollBy({ left: 340, behavior: "instant" })}><ArrowRight size={18} aria-hidden="true"/></button>
               </div>}
             </div>
+            {todayKey && !tripDates.includes(todayKey) && (
+              <div className="today-strip">
+                <span>Today</span>
+                <time dateTime={todayKey} aria-current="date">
+                  {new Date(todayKey + "T12:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}
+                </time>
+              </div>
+            )}
             <div ref={itineraryBoard} className={`unified-days ${itineraryLayout === "horizontal" && agendaDates.length ? "itinerary-board" : ""}`} role={itineraryLayout === "horizontal" ? "region" : undefined} aria-label={itineraryLayout === "horizontal" ? "Itinerary days, scroll horizontally" : undefined} tabIndex={itineraryLayout === "horizontal" && agendaDates.length ? 0 : undefined}>
               {agendaDates.length ? agendaDates.map((date) => {
                 const items = [
                   ...visiblePlans.filter((item) => item.date === date).map((item) => ({ source: "plan" as const, time: item.time, item })),
                   ...visibleReservations.filter((item) => item.date === date).map((item) => ({ source: "reservation" as const, time: item.time, item })),
                 ].sort((a, b) => minutesFromTime(a.time) - minutesFromTime(b.time));
-                return <section className={`unified-day ${date === todayKey ? "today" : ""}`} key={date}>
+                return <section className={`unified-day ${date === todayKey ? "today" : ""}`} aria-current={date === todayKey ? "date" : undefined} key={date}>
                   <header>
                     <div><b>{new Date(date + "T12:00").getDate()}</b><span>{new Date(date + "T12:00").toLocaleString("en", { month: "short" })}</span></div>
                     <p><strong>{new Date(date + "T12:00").toLocaleString("en", { weekday: "long" })}</strong><small>{new Date(date + "T12:00").toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" })}</small></p>
