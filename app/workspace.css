@@ -354,6 +354,11 @@
     background: var(--app-input);
     color: var(--app-muted);
   }
+  .shell .sidebar-settings .timezone-picker > span {
+    color: var(--app-text);
+    font-size: 15px;
+    font-weight: 600;
+  }
   .shell .sidebar-settings .timezone-picker select {
     width: 100%;
     max-width: none;
