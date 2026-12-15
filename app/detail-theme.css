@@ -462,7 +462,7 @@
 @media screen {
   .shell {
     --row-dark: var(--app-surface);
-    --row-light: #192c43;
+    --row-light: #142235;
   }
 
   .shell .dashboard-list > li:nth-child(even) > .dashboard-entry:not(:hover, :focus-visible),
@@ -476,8 +476,8 @@
   .shell .traveler-pack-card .pack-list > label:nth-child(even):not(.packed, :hover) {
     background-color: var(--row-light);
   }
-  .shell .modal .traveler-list .traveler-item:nth-child(odd) { background-color: var(--app-input); }
-  .shell .traveler-pack-card .pack-list > label.packed:nth-child(even) { background-color: #194638; }
+  .shell .modal .traveler-list .traveler-item:nth-child(odd) { background-color: #152437; }
+  .shell .traveler-pack-card .pack-list > label.packed:nth-child(even) { background-color: #153b31; }
   .shell .payer-lists .expenses > .expense,
   .shell .audit-list > .audit-entry,
   .shell .budget-entry-list > div { padding-inline: 8px; }
@@ -485,12 +485,12 @@
   .shell .traveler-pack-card .pack-list > label:not(.packed):hover { background-color: var(--app-selected); }
 
   .shell .unified-itinerary .unified-day:nth-child(even) {
-    --row-dark: #16293f;
-    --row-light: #1e354e;
+    --row-dark: #132133;
+    --row-light: #162538;
     background-color: var(--row-dark);
   }
   .shell .unified-itinerary .unified-day:nth-child(even):not(.today) > header {
-    background-color: #25415e;
+    background-color: #1b2d44;
   }
   .shell .unified-itinerary .unified-day-items { padding-inline: 0; }
   .shell .unified-itinerary .unified-day-items > .agenda-item {
