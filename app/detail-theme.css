@@ -502,3 +502,14 @@
   }
   .shell .unified-itinerary .unified-day-items > .itinerary-open-day { padding-inline: 12px; }
 }
+
+@media screen {
+  .shell .card .title > button:not(.primary),
+  .shell .links-card a {
+    color: var(--app-accent);
+  }
+  .shell .card .title > button:not(.primary):is(:hover, :focus-visible),
+  .shell .links-card a:is(:hover, :focus-visible) {
+    color: var(--app-text);
+  }
+}
