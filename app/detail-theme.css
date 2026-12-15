@@ -363,3 +363,28 @@
   .shell .payer-lists .expenses > .expense { grid-template-columns: minmax(0, 1fr) auto 32px 32px; }
   .shell .payer-lists .expenses > .expense > i { display: none; }
 }
+
+@media screen {
+  .shell {
+    --action-red: #ff8089;
+    --action-green: #65e3a4;
+  }
+  .shell :is(.card, .modal, .trip-menu, .commitment-row, .traveler-pack-card, .agenda-item) button:is([aria-label^="Delete "], [aria-label^="Remove "], .delete-trip, .delete-itinerary):enabled {
+    color: var(--action-red);
+  }
+  .shell button:is([aria-label^="Delete "], [aria-label^="Remove "], .delete-trip, .delete-itinerary):enabled:is(:hover, :focus-visible) {
+    background: #492332;
+    color: #ffb3b8;
+  }
+  .shell .confirm-dialog button.danger { background: #b52640; color: white; }
+  .shell button.primary.confirm-save:enabled { background: #14734e; color: white; }
+  .shell button.primary.confirm-save:enabled:hover { background: #106042; }
+  .shell .lucide-check, .shell .traveler-pack-card .pack-list label.packed small { color: var(--action-green); }
+  .shell .agenda-item button.check.done, .shell button.check.done {
+    color: var(--action-green);
+    border-color: var(--action-green);
+    background: #13372e;
+  }
+  .shell .traveler-pack-card .pack-list label.packed { background: #13372e; }
+  .shell .traveler-pack-card .pack-list input, .shell input[type="checkbox"]:checked { accent-color: var(--action-green); }
+}

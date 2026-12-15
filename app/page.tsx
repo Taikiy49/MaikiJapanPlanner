@@ -1080,7 +1080,7 @@ export default function Home() {
               <summary aria-label="Select trip"><span>{tripName}</span><ChevronDown size={17} aria-hidden="true" /></summary>
               <div className="trip-menu-panel" onClick={(event) => { if ((event.target as HTMLElement).closest("button")) event.currentTarget.closest("details")?.removeAttribute("open"); }}>
                 {trips.map((trip) => <button key={trip.id} className={trip.id === activeTripId ? "selected" : ""} aria-current={trip.id === activeTripId ? "true" : undefined} onClick={() => switchTrip(trip.id)}><span>{trip.id === activeTripId ? tripName : trip.tripName}</span>{trip.id === activeTripId && <Check size={16}/>}</button>)}
-                <div className="trip-menu-actions"><button onClick={() => setModal("rename-trip")}><Pencil size={17}/> Rename current trip</button><button onClick={() => setModal("trip")}><CirclePlus size={17}/> Create trip</button>{trips.length > 1 && <button onClick={requestRemoveCurrentTrip}><Trash2 size={17}/> Delete current trip</button>}</div>
+                <div className="trip-menu-actions"><button onClick={() => setModal("rename-trip")}><Pencil size={17}/> Rename current trip</button><button onClick={() => setModal("trip")}><CirclePlus size={17}/> Create trip</button>{trips.length > 1 && <button className="delete-trip" onClick={requestRemoveCurrentTrip}><Trash2 size={17}/> Delete current trip</button>}</div>
               </div>
             </details>
           </div>}
@@ -1674,7 +1674,7 @@ export default function Home() {
                 </>}
                 <label>Notes (optional)<textarea name="notes" rows={2} placeholder="Room details, opening hours, or reminders…" defaultValue={editing?.type === "plan" || editing?.type === "reservation" ? editing.item.notes || "" : ""} /></label>
                 <div className="itinerary-form-actions">
-                  <button className="primary">{editing ? "Save changes" : "Add to itinerary"}</button>
+                  <button className="primary confirm-save">{editing ? "Save changes" : "Add to itinerary"}</button>
                   {(editing?.type === "plan" || editing?.type === "reservation") && <button type="button" className="delete-itinerary" onClick={deleteEditingItinerary}><Trash2 size={16} /> Delete itinerary item</button>}
                 </div>
               </form>
@@ -1705,7 +1705,7 @@ export default function Home() {
                     placeholder="e.g. Jamie"
                     defaultValue={editing?.type === "person" ? editing.item.name : ""}
                   />
-                  <button className="primary">{editing?.type === "person" ? "Save traveler" : "Add traveler"}</button>
+                  <button className="primary confirm-save">{editing?.type === "person" ? "Save traveler" : "Add traveler"}</button>
                 </form>
               </div>
             ) : modal === "reservation" ? (
@@ -1724,7 +1724,7 @@ export default function Home() {
                 </div>
                 <Field name="location" label="Location" placeholder="Address, airport, or venue" />
                 <Field name="confirmation" label="Confirmation number (optional)" required={false} placeholder="Booking reference" />
-                <button className="primary">Save booking</button>
+                <button className="primary confirm-save">Save booking</button>
               </form>
             ) : modal === "rename-trip" ? (
               <form onSubmit={(event) => {
@@ -1740,7 +1740,7 @@ export default function Home() {
                 setToast("Trip renamed");
               }}>
                 <label>Trip name<input name="name" required maxLength={120} defaultValue={tripName} onInput={(event) => event.currentTarget.setCustomValidity("")} /></label>
-                <button className="primary">Save name</button>
+                <button className="primary confirm-save">Save name</button>
               </form>
             ) : modal === "trip" ? (
               <form onSubmit={addTrip}>
@@ -1749,13 +1749,13 @@ export default function Home() {
                   <small>Try a clear name you’ll recognize later</small>
                   <span>Japan Winter 2026</span><span>Vegas Weekend</span><span>Disneyland Summer</span>
                 </div>
-                <button className="primary"><CirclePlus size={17} /> Create trip</button>
+                <button className="primary confirm-save"><CirclePlus size={17} /> Create trip</button>
               </form>
             ) : modal === "link" ? (
               <form key={editing?.type === "link" ? editing.item.id : "new-link"} onSubmit={addLink}>
                 <Field name="label" label="Link name" placeholder="e.g. Disneyland tickets" defaultValue={editing?.type === "link" ? editing.item.label : ""} />
                 <Field name="url" label="Web address" type="url" placeholder="https://…" defaultValue={editing?.type === "link" ? editing.item.url : ""} />
-                <button className="primary"><ExternalLink size={17} /> {editing?.type === "link" ? "Save changes" : "Save link"}</button>
+                <button className="primary confirm-save"><ExternalLink size={17} /> {editing?.type === "link" ? "Save changes" : "Save link"}</button>
               </form>
             ) : modal === "packing" ? (
               <form key={editing?.type === "packing" ? editing.item.id : "new-packing"} onSubmit={addPackingItem}>
@@ -1766,7 +1766,7 @@ export default function Home() {
                     {people.map((person) => <option value={person.id} key={person.id}>{person.name}</option>)}
                   </select>
                 </label>
-                <button className="primary" disabled={!people.length}><Luggage size={17} /> {editing?.type === "packing" ? "Save changes" : "Add to their list"}</button>
+                <button className="primary confirm-save" disabled={!people.length}><Luggage size={17} /> {editing?.type === "packing" ? "Save changes" : "Add to their list"}</button>
               </form>
             ) : modal === "assistant" ? (
               <div className="assistant-panel">
@@ -1854,7 +1854,7 @@ export default function Home() {
                   </div>
                 </fieldset>
                 <Field name="notes" label="Notes (optional)" required={false} placeholder="Anything useful to remember" defaultValue={editing?.type === "expense" ? editing.item.notes : ""} />
-                <button className="primary">{editing?.type === "expense" ? "Save changes" : "Save & split expense"}</button>
+                <button className="primary confirm-save">{editing?.type === "expense" ? "Save changes" : "Save & split expense"}</button>
               </form>
             )}
           </div>

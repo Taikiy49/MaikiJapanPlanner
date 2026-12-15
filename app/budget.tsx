@@ -30,7 +30,7 @@ export default function Budget({ value, onChange }: { value: BudgetData; onChang
           <Recurring checked={item.recurring} onChange={(recurring) => updateItem(item.id, { recurring })}/>
           <button className="icon-button" aria-label={`Remove ${item.name}`} onClick={() => onChange({ ...value, items: value.items.filter((entry) => entry.id !== item.id) })}><Trash2 size={15}/></button>
         </div>)}</div>
-        <footer><label>Month<input aria-label="Budget month" type="month" value={month} onChange={(e) => setMonth(e.target.value)}/></label><button className="primary" disabled={!month} onClick={record}><CalendarPlus size={16}/> Record month</button></footer>
+        <footer><label>Month<input aria-label="Budget month" type="month" value={month} onChange={(e) => setMonth(e.target.value)}/></label><button className="primary confirm-save" disabled={!month} onClick={record}><CalendarPlus size={16}/> Record month</button></footer>
         {message && <div className="budget-message" role="status">{message}</div>}
       </div>
 
