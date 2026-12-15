@@ -456,3 +456,48 @@
   .shell .modal .traveler-item button.edit { color: var(--app-accent); }
   .shell .modal .traveler-item button[aria-label^="Remove "]:enabled { color: var(--action-red); }
 }
+
+/* Keep stripe parity local to each list, excluding headings and controls. */
+@media screen {
+  .shell {
+    --row-dark: var(--app-surface);
+    --row-light: #192c43;
+  }
+
+  .shell .dashboard-list > li:nth-child(even) > .dashboard-entry:not(:hover, :focus-visible),
+  .shell .dashboard-balance-rows > .settlement:nth-child(even),
+  .shell .payer-lists .expenses > .expense:nth-child(even of .expense),
+  .shell .audit-list > .audit-entry:nth-child(even),
+  .shell .links-card > div:nth-child(even of div:has(> a)),
+  .shell .commitment-list > .commitment-row:nth-child(even),
+  .shell .budget-months > .budget-month:nth-child(even) > summary,
+  .shell .budget-entry-list > div:nth-child(even):not(.budget-entry-total),
+  .shell .traveler-pack-card .pack-list > label:nth-child(even):not(.packed, :hover) {
+    background-color: var(--row-light);
+  }
+  .shell .modal .traveler-list .traveler-item:nth-child(odd) { background-color: var(--app-input); }
+  .shell .traveler-pack-card .pack-list > label.packed:nth-child(even) { background-color: #194638; }
+  .shell .payer-lists .expenses > .expense,
+  .shell .audit-list > .audit-entry,
+  .shell .budget-entry-list > div { padding-inline: 8px; }
+  .shell .payer-lists .expenses > .expense:hover,
+  .shell .traveler-pack-card .pack-list > label:not(.packed):hover { background-color: var(--app-selected); }
+
+  .shell .unified-itinerary .unified-day:nth-child(even) {
+    --row-dark: #16293f;
+    --row-light: #1e354e;
+    background-color: var(--row-dark);
+  }
+  .shell .unified-itinerary .unified-day:nth-child(even):not(.today) > header {
+    background-color: #25415e;
+  }
+  .shell .unified-itinerary .unified-day-items { padding-inline: 0; }
+  .shell .unified-itinerary .unified-day-items > .agenda-item {
+    padding-inline: 12px;
+    background-color: var(--row-dark);
+  }
+  .shell .unified-itinerary .unified-day-items > .agenda-item:nth-child(even) {
+    background-color: var(--row-light);
+  }
+  .shell .unified-itinerary .unified-day-items > .itinerary-open-day { padding-inline: 12px; }
+}
