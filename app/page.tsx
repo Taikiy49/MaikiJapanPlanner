@@ -1516,53 +1516,43 @@ export default function Home() {
         )}
         {tab === "Expenses" && (
           <div className="page">
-            <section className="money-stats">
-              <div>
-                <small>TOTAL SPENT</small>
-                <b>{cash(spent)}</b>
-                <span>{expenses.length} purchases</span>
-                <button onClick={() => setModal("expense")}><CirclePlus size={16} /> Add expense</button>
-              </div>
+            <section className="card spending-summary">
+              <div>Total spent <strong>{cash(spent)}</strong></div>
+              <div>{accounts.payments.length ? accounts.payments.map(s => (
+                <div key={s.from.id + "-" + s.to.id}>{s.from.name} owes {s.to.name} <strong>{cash(s.amount)}</strong></div>
+              )) : "All settled up"}</div>
+              <button className="soft" onClick={() => setModal("expense")}><CirclePlus size={16} /> Add expense</button>
             </section>
-            <section className="expense-layout">
-              <div>
-                <section className="card balances">
-                  <Title over="BALANCE" title="Who owes whom" />
-                  {accounts.payments.length ? (
-                    accounts.payments.map((s) => (
-                      <SettlementRow key={`${s.from.id}-${s.to.id}`} s={s} />
-                    ))
-                  ) : (
-                    <Empty text="Everyone is settled up." />
-                  )}
-                </section>
-              </div>
-              <section className="card expenses">
-                <Title over="ALL PURCHASES" title="Expense history" />
-                {expenses.map((e) => (
-                  <div className="expense" key={e.id}>
-                    <i>{e.category === "Food" ? <Utensils size={17} /> : e.category === "Transport" ? <TrainFront size={17} /> : e.category === "Activities" ? <Tickets size={17} /> : e.category === "Stay" ? <HotelIcon size={17} /> : <ShoppingBag size={17} />}</i>
-                    <div>
-                      <b>{e.name}</b>
-                      <small>
-                        Paid by {pname(e.paidBy)} · split {e.splitWith.length}{" "}
-                        ways
-                      </small>
-                      {e.notes && <em className="expense-note">{e.notes}</em>}
+            <section className="payer-lists">
+              {Array.from(new Set([...people.map(p => p.id), ...expenses.map(e => e.paidBy)])).map(id => {
+                const purchases = expenses.filter(e => e.paidBy === id);
+                return (
+                <section className="card expenses" key={id}>
+                  <h2>Paid by {pname(id)} <strong>{cash(purchases.reduce((sum, e) => sum + e.amount, 0))}</strong></h2>
+                  {!purchases.length && <p>No purchases yet</p>}
+                  {purchases.map(e => (
+                    <div className="expense" key={e.id}>
+                      <i>{e.category === "Food" ? <Utensils size={17} /> : e.category === "Transport" ? <TrainFront size={17} /> : e.category === "Activities" ? <Tickets size={17} /> : e.category === "Stay" ? <HotelIcon size={17} /> : <ShoppingBag size={17} />}</i>
+                      <div>
+                        <b>{e.name}</b>
+                        {e.splitWith.length === 1 && <small>For {pname(e.splitWith[0])} only</small>}
+                        {e.notes && <em className="expense-note">{e.notes}</em>}
+                      </div>
+                      <strong>{cash(e.amount)}</strong>
+                      <button className="edit" aria-label={`Edit ${e.name}`} onClick={() => { setEditing({ type: "expense", item: e }); setModal("expense"); }}><Pencil size={15} /></button>
+                      <button
+                        aria-label={`Delete ${e.name}`}
+                        onClick={() =>
+                          setExpenses((v) => v.filter((x) => x.id !== e.id))
+                        }
+                      >
+                        ×
+                      </button>
                     </div>
-                    <strong>{cash(e.amount)}</strong>
-                    <button className="edit" aria-label={`Edit ${e.name}`} onClick={() => { setEditing({ type: "expense", item: e }); setModal("expense"); }}><Pencil size={15} /></button>
-                    <button
-                      aria-label={`Delete ${e.name}`}
-                      onClick={() =>
-                        setExpenses((v) => v.filter((x) => x.id !== e.id))
-                      }
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </section>
+                  ))}
+                </section>
+                );
+              })}
             </section>
           </div>
         )}
