@@ -937,27 +937,6 @@ export default function Home() {
     }
     setConfirming({ type: "trip" });
   }
-  function localTripAdvice(question: string) {
-    const missing = reservations.filter((item) => !item.confirmation);
-    const crowdedDays = Object.entries(
-      plans.reduce<Record<string, number>>((days, plan) => {
-        days[plan.date] = (days[plan.date] || 0) + 1;
-        return days;
-      }, {}),
-    ).filter(([, count]) => count > 3);
-    const advice = [
-      `Next: ${nextTripEntry ? `${nextTripEntry.title} on ${nextTripEntry.date} at ${friendlyTime(nextTripEntry.time)}` : "No upcoming plan is scheduled."}`,
-      missing.length
-        ? `Confirm ${missing.map((item) => item.title).join(", ")} before departure.`
-        : "All saved bookings have confirmation numbers.",
-      crowdedDays.length
-        ? `${crowdedDays.length} day${crowdedDays.length > 1 ? "s have" : " has"} more than three activities—leave room for transit and rest.`
-        : "The itinerary has comfortable spacing.",
-      `${packing.length - packed.length} packing item${packing.length - packed.length === 1 ? "" : "s"} remain.`,
-      "Recheck live hours, weather, traffic, ticket rules, and accessibility needs with the official provider before leaving.",
-    ];
-    return `Smart trip check for “${question}”\n\n• ${advice.join("\n• ")}`;
-  }
   async function askAssistant(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const question = aiQuestion.trim();
@@ -974,9 +953,9 @@ export default function Home() {
         }),
       });
       const data = await response.json();
-      setAiAnswer(data.text || localTripAdvice(question));
+      setAiAnswer(data.text || "Miaki couldn’t answer right now. Please try again.");
     } catch {
-      setAiAnswer(localTripAdvice(question));
+      setAiAnswer("Couldn’t reach Miaki. Check your connection and try again.");
     } finally {
       setAiBusy(false);
     }
