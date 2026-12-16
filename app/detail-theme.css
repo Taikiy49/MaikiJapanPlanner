@@ -595,3 +595,9 @@
 @media (max-width: 760px) {
   .shell button.miaki-select, .miaki-option { min-height: 44px; font-size: 16px; }
 }
+
+.shell .photos-create > :is(input, button.primary),
+.shell .photos-toolbar :is(button.miaki-select, button.primary) {
+  min-height: 44px;
+  margin-block: 0;
+}
