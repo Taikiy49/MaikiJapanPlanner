@@ -610,3 +610,14 @@
 .shell .audit-filters button:hover { color: var(--app-text); }
 .shell .audit-filters button:focus-visible { outline-offset: -3px; }
 .shell .audit-filters button[aria-pressed="true"] { color: var(--app-accent); border-bottom-color: currentColor; }
+
+.map-location {
+  color: var(--app-accent, #234d78);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+}
+.map-location svg { display: inline; vertical-align: baseline; }
+.map-location:hover, .map-location:focus-visible { text-decoration-color: currentColor; }
+.map-location:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

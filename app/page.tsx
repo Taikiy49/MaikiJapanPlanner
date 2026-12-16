@@ -195,6 +195,26 @@ function friendlyTime(time: string) {
   const hour = Number(match[1]);
   return `${hour % 12 || 12}:${match[2]} ${hour >= 12 ? "PM" : "AM"}`;
 }
+function MapLocation({ place, mapUrl }: { place: string; mapUrl?: string }) {
+  const query = place.trim().replace(/\s*\(tentative\)$/i, "").replace(/\?$/, "");
+  if (!query || /^(?:TBA|TBD|Location TBA|[A-Z]{3} to [A-Z]{3})$/i.test(query)) return <>{place}</>;
+
+  const route = query.split(" → ");
+  const savedUrl = mapUrl || place.trim();
+  const href = /^https?:\/\//i.test(savedUrl)
+    ? savedUrl
+    : route.length === 2
+      ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(route[0])}&destination=${encodeURIComponent(route[1])}`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+
+  return (
+    <a className="map-location" href={href} target="_blank" rel="noopener noreferrer"
+      aria-label={`${place} — open ${href.includes("google.com/maps/") ? "in Google Maps" : "link"} in a new tab`}>
+      {place}{"\u00a0"}<ExternalLink size={12} aria-hidden="true" />
+    </a>
+  );
+}
+
 function flightStatusUrl(flightNumber: string) {
   return `https://www.google.com/search?q=${encodeURIComponent(`${flightNumber} flight status`)}`;
 }
@@ -1309,14 +1329,14 @@ export default function Home() {
                     {items.map((entry) => entry.source === "plan" ? (
                       <article className="agenda-item activity" key={`plan-${entry.item.id}`}>
                         <div className="agenda-time"><b>{entry.item.hoursPending ? "Hours pending" : friendlyTime(entry.item.time)}</b>{entry.item.endTime && <small>until {friendlyTime(entry.item.endTime)}{entry.item.time && minutesFromTime(entry.item.endTime) <= minutesFromTime(entry.item.time) ? " (+1 day)" : ""}</small>}</div>
-                        <div className="agenda-copy"><h3>{entry.item.title}</h3>{entry.item.place && <p>{entry.item.place}</p>}{entry.item.notes && <p className="itinerary-entry-note">{entry.item.notes}</p>}</div>
+                        <div className="agenda-copy"><h3>{entry.item.title}</h3>{entry.item.place && <p><MapLocation place={entry.item.place} mapUrl={entry.item.mapUrl} /></p>}{entry.item.notes && <p className="itinerary-entry-note">{entry.item.notes}</p>}</div>
                         <span className="agenda-category" data-category={entry.item.type}>{entry.item.type}</span>
                         <button className="edit" aria-label={`Edit ${entry.item.title}`} onClick={() => editItinerary(entry.item, "plan")}><Pencil size={15} /></button>
                       </article>
                     ) : (
                       <article className={`agenda-item booking ${entry.item.kind.toLowerCase()}`} key={`reservation-${entry.item.id}`}>
                         <div className="agenda-time"><b>{friendlyTime(entry.item.time)}</b>{entry.item.arrivalTime && <small>to {friendlyTime(entry.item.arrivalTime)}</small>}</div>
-                        <div className="agenda-copy"><h3>{entry.item.title}</h3>{entry.item.location && <p>{entry.item.location}</p>}{entry.item.flightNumber && <small>Flight <a className="flight-number" href={flightStatusUrl(entry.item.flightNumber)} target="_blank" rel="noreferrer" aria-label={`Open live status for flight ${entry.item.flightNumber}`}>{entry.item.flightNumber} ↗</a></small>}{entry.item.confirmation && <small>Confirmation: {entry.item.confirmation}</small>}{entry.item.notes && <p className="itinerary-entry-note">{entry.item.notes}</p>}</div>
+                        <div className="agenda-copy"><h3>{entry.item.title}</h3>{entry.item.location && <p><MapLocation place={entry.item.location} /></p>}{entry.item.flightNumber && <small>Flight <a className="flight-number" href={flightStatusUrl(entry.item.flightNumber)} target="_blank" rel="noreferrer" aria-label={`Open live status for flight ${entry.item.flightNumber}`}>{entry.item.flightNumber} ↗</a></small>}{entry.item.confirmation && <small>Confirmation: {entry.item.confirmation}</small>}{entry.item.notes && <p className="itinerary-entry-note">{entry.item.notes}</p>}</div>
                         <span className="agenda-category" data-category={entry.item.kind}>{entry.item.kind}</span>
                         <button className="edit" aria-label={`Edit ${entry.item.title}`} onClick={() => editItinerary(entry.item, "reservation")}><Pencil size={15} /></button>
                       </article>
@@ -1440,7 +1460,7 @@ export default function Home() {
                           <div>
                             <small>{friendlyTime(p.time)}</small>
                             <h3>{p.title}</h3>
-                            {p.place && <p>⌖ {p.mapUrl ? <a href={p.mapUrl} target="_blank" rel="noreferrer">{p.place} <ExternalLink size={12} /></a> : p.place}</p>}
+                            {p.place && <p>⌖ <MapLocation place={p.place} mapUrl={p.mapUrl} /></p>}
                           </div>
                           <span className={`pill ${p.type}`}>{p.type}</span>
                           <button
@@ -1488,7 +1508,7 @@ export default function Home() {
                   {reservations.length ? chronological(reservations).map((reservation) => (
                     <article className="reservation" key={reservation.id}>
                       <i>{reservation.kind === "Flight" ? <Plane size={18} /> : reservation.kind === "Hotel" ? <HotelIcon size={18} /> : reservation.kind === "Dining" ? <Utensils size={18} /> : reservation.kind === "Tickets" ? <Tickets size={18} /> : <Car size={18} />}</i>
-                      <div><small>{reservation.kind} · {reservation.date} · {friendlyTime(reservation.time)}{reservation.arrivalTime ? ` → ${friendlyTime(reservation.arrivalTime)}` : ""}</small><b>{reservation.flightNumber ? <><a className="flight-number" href={flightStatusUrl(reservation.flightNumber)} target="_blank" rel="noreferrer">{reservation.flightNumber} ↗</a> · </> : ""}{reservation.title}</b><span>{reservation.location}</span></div>
+                      <div><small>{reservation.kind} · {reservation.date} · {friendlyTime(reservation.time)}{reservation.arrivalTime ? ` → ${friendlyTime(reservation.arrivalTime)}` : ""}</small><b>{reservation.flightNumber ? <><a className="flight-number" href={flightStatusUrl(reservation.flightNumber)} target="_blank" rel="noreferrer">{reservation.flightNumber} ↗</a> · </> : ""}{reservation.title}</b><span><MapLocation place={reservation.location} /></span></div>
                       <div className={`confirmation ${reservation.confirmation ? "confirmed" : "missing"}`}><small>CONFIRMATION</small><b>{reservation.confirmation || "Add number"}</b></div>
                       <button aria-label={`Remove ${reservation.title}`} onClick={() => setReservations((items) => items.filter((item) => item.id !== reservation.id))}>×</button>
                     </article>
@@ -1997,7 +2017,7 @@ function PlanRow({ p }: { p: Plan }) {
       <i className={p.type} />
       <div>
         <b>{p.title}</b>
-        <small>{friendlyTime(p.time)} · {p.mapUrl ? <a href={p.mapUrl} target="_blank" rel="noreferrer">{p.place} ↗</a> : p.place}</small>
+        <small>{friendlyTime(p.time)} · <MapLocation place={p.place} mapUrl={p.mapUrl} /></small>
       </div>
       <span>{p.type}</span>
     </div>
