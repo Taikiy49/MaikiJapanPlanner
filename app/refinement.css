@@ -368,8 +368,8 @@ html { scrollbar-color: #a2bbd0 #f4f7fb; scrollbar-width: thin; }
 .shell .unified-itinerary .agenda-copy p, .shell .unified-itinerary .agenda-copy small { color: #53657b; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
 .shell .unified-itinerary .agenda-copy .itinerary-entry-note { margin-top: 5px; white-space: pre-wrap; }
 .shell .unified-itinerary .agenda-category { padding: 0; border: 0; border-radius: 0; background: transparent; font-size: 11px; font-weight: 500; text-transform: none; letter-spacing: 0; color: #53657b; }
-.shell .unified-itinerary .agenda-time b { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.shell .unified-itinerary .agenda-time small { font-size: 11px; color: #53657b; }
+.shell .unified-itinerary .agenda-time b { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.shell .unified-itinerary .agenda-time small { font-size: 13px; color: #53657b; }
 .shell .unified-itinerary .itinerary-board .agenda-item { row-gap: 5px; }
 .shell .unified-itinerary .agenda-extras { margin-top: 16px; gap: 12px; }
 .shell .unified-itinerary .agenda-extras .card { min-height: 0; padding: 14px; border-radius: 8px; }
