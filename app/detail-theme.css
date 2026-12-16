@@ -193,11 +193,9 @@
     border-color: var(--app-border);
   }
   .shell .traveler-pack-card .pack-list label:hover { background: var(--app-surface-raised); }
-  .shell .traveler-pack-card .pack-list label.packed { background: var(--app-selected); }
   .shell .traveler-pack-card .pack-list label.packed span { color: var(--app-muted); }
-  .shell .traveler-pack-card .pack-list input { accent-color: var(--app-accent); }
+  .shell .traveler-pack-card .pack-list input[type="checkbox"]:checked { accent-color: var(--app-accent); }
   .shell .traveler-pack-card .pack-list label small { color: var(--app-muted); background: transparent; }
-  .shell .traveler-pack-card .pack-list label.packed small { color: var(--app-accent); }
   .shell .traveler-pack-card .pack-list button { color: var(--app-muted); }
   .shell .traveler-pack-card .pack-list button:hover {
     color: var(--app-text);
@@ -376,8 +374,7 @@
     border-color: var(--action-green);
     background: #13372e;
   }
-  .shell .traveler-pack-card .pack-list label.packed { background: #13372e; }
-  .shell .traveler-pack-card .pack-list input, .shell input[type="checkbox"]:checked { accent-color: var(--action-green); }
+  .shell input[type="checkbox"]:checked { accent-color: var(--action-green); }
 }
 
 .shell .unified-itinerary .today-strip {
@@ -457,16 +454,15 @@
   .shell .commitment-list > .commitment-row:nth-child(even),
   .shell .budget-months > .budget-month:nth-child(even) > summary,
   .shell .budget-entry-list > div:nth-child(even):not(.budget-entry-total),
-  .shell .traveler-pack-card .pack-list > label:nth-child(even):not(.packed, :hover) {
+  .shell .traveler-pack-card .pack-list > label:nth-child(even):not(:hover) {
     background-color: var(--row-light);
   }
   .shell .modal .traveler-list .traveler-item:nth-child(odd) { background-color: #152437; }
-  .shell .traveler-pack-card .pack-list > label.packed:nth-child(even) { background-color: #153b31; }
   .shell .payer-lists .expenses > .expense,
   .shell .audit-list > .audit-entry,
   .shell .budget-entry-list > div { padding-inline: 8px; }
   .shell .payer-lists .expenses > .expense:hover,
-  .shell .traveler-pack-card .pack-list > label:not(.packed):hover { background-color: var(--app-selected); }
+  .shell .traveler-pack-card .pack-list > label:hover { background-color: var(--app-selected); }
 
   .shell .unified-itinerary .unified-day:nth-child(even) {
     --row-dark: #132133;
