@@ -345,7 +345,7 @@
   gap: 10px;
   flex-wrap: wrap;
 }
-.shell .spending-summary { font-size: 14px; color: var(--app-muted); }
+.shell .spending-summary { margin-bottom: var(--section-gap); font-size: 14px; color: var(--app-muted); }
 .spending-summary strong, .payer-lists h2 strong {
   margin-left: 6px;
   color: var(--app-accent);
