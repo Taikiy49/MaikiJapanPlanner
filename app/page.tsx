@@ -1312,7 +1312,6 @@ export default function Home() {
                         <div className="agenda-copy"><h3>{entry.item.title}</h3>{entry.item.place && <p>{entry.item.place}</p>}{entry.item.notes && <p className="itinerary-entry-note">{entry.item.notes}</p>}</div>
                         <span className="agenda-category" data-category={entry.item.type}>{entry.item.type}</span>
                         <button className="edit" aria-label={`Edit ${entry.item.title}`} onClick={() => editItinerary(entry.item, "plan")}><Pencil size={15} /></button>
-                        <button className={`check ${entry.item.done ? "done" : ""}`} aria-label={`Mark ${entry.item.title} complete`} onClick={() => setPlans((value) => value.map((item) => item.id === entry.item.id ? { ...item, done: !item.done } : item))}>{entry.item.done ? "✓" : ""}</button>
                       </article>
                     ) : (
                       <article className={`agenda-item booking ${entry.item.kind.toLowerCase()}`} key={`reservation-${entry.item.id}`}>
@@ -1438,18 +1437,6 @@ export default function Home() {
                     <div>
                       {items.map((p) => (
                         <article key={p.id}>
-                          <button
-                            className={`check ${p.done ? "done" : ""}`}
-                            onClick={() =>
-                              setPlans((v) =>
-                                v.map((x) =>
-                                  x.id === p.id ? { ...x, done: !x.done } : x,
-                                ),
-                              )
-                            }
-                          >
-                            {p.done ? "✓" : ""}
-                          </button>
                           <div>
                             <small>{friendlyTime(p.time)}</small>
                             <h3>{p.title}</h3>
