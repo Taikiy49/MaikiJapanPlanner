@@ -601,3 +601,32 @@
   min-height: 44px;
   margin-block: 0;
 }
+
+.shell .audit-card .audit-head { border-bottom: 0; padding-bottom: 4px; }
+.audit-filters {
+  display: flex;
+  gap: 4px;
+  padding-inline: var(--panel-padding);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--app-border);
+}
+.shell .audit-filters button {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  padding: 0 10px;
+  min-height: 44px;
+  background: transparent;
+  color: var(--app-muted);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.audit-filters button span { font-size: 12px; font-variant-numeric: tabular-nums; }
+.shell .audit-filters button:hover { color: var(--app-text); }
+.shell .audit-filters button:focus-visible { outline-offset: -3px; }
+.shell .audit-filters button[aria-pressed="true"] { color: var(--app-accent); border-bottom-color: currentColor; }

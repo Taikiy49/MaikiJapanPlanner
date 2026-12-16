@@ -614,6 +614,11 @@ export default function Home() {
       ),
     ),
     nav = ["Overview", "Itinerary", "Expenses", "Packing", "Photos", "Notes", "Audit Log", "Mia Budget"];
+  const [auditFilter, setAuditFilter] = useState({ trip: "", category: "All" });
+  const auditCategories = Array.from(new Set(auditLog.map(entry => entry.category))).sort();
+  const activeCategory = auditFilter.trip === activeTripId && auditCategories.some(c => c === auditFilter.category)
+    ? auditFilter.category : "All";
+  const visibleAudit = activeCategory === "All" ? auditLog : auditLog.filter(entry => entry.category === activeCategory);
   const todayKey = now ? zonedDateKey(now, timezone) : "";
   const searchText = query.trim().toLowerCase();
   const visiblePlans = searchText ? plans.filter((item) => `${item.title} ${item.place} ${item.notes || ""} ${item.type} ${item.date} ${item.time}`.toLowerCase().includes(searchText)) : plans;
@@ -1612,13 +1617,18 @@ export default function Home() {
         )}
         {tab === "Audit Log" && (
           <div className="page audit-page">
-            <section className="audit-summary">
-              <div><ClipboardList size={22} /><span><small>TRIP ACTIVITY</small><b>{auditLog.length}</b></span></div>
-              <p>A shared record of changes made to {tripName}. New activity is saved with this trip.</p>
-            </section>
             <section className="card audit-card">
-              <div className="audit-head"><div><small>RECENT CHANGES</small><h2>Audit log</h2></div><span>Newest first</span></div>
-              {auditLog.length ? <div className="audit-list">{auditLog.map((entry) => (
+              <div className="audit-head"><h2>Audit log</h2><span>Newest first</span></div>
+              <div className="audit-filters" role="group" aria-label="Filter activity by category">
+                {["All", ...auditCategories].map(category => (
+                  <button key={category} type="button" aria-pressed={activeCategory === category}
+                    onClick={() => setAuditFilter({ trip: activeTripId, category })}>
+                    {category === "Expense" ? "Expenses" : category === "Traveler" ? "Travelers" : category}
+                    <span>{category === "All" ? auditLog.length : auditLog.filter(entry => entry.category === category).length}</span>
+                  </button>
+                ))}
+              </div>
+              {visibleAudit.length ? <div className="audit-list">{visibleAudit.map((entry) => (
                 <article className="audit-entry" key={entry.id}>
                   <i className={`audit-icon ${entry.category.toLowerCase()}`}><ClipboardList size={16} /></i>
                   <div><span><em>{entry.category}</em><strong>{entry.action}</strong></span><h3>{entry.detail}</h3><p>{entry.actor}</p></div>
