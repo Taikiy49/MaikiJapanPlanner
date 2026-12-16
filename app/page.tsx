@@ -1,4 +1,5 @@
 "use client";
+import Dropdown from "./dropdown";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import useSidebarEdgeDrag from "./useSidebarEdgeDrag";
@@ -1652,9 +1653,7 @@ export default function Home() {
               <form key={editing ? `${editing.type}-${editing.item.id}` : "new-plan"} onSubmit={addPlan}>
                 <label>
                   What are you adding?
-                  <select name="kind" value={entryKind} onChange={(event) => setEntryKind(event.target.value as Plan["type"] | Reservation["kind"])}>
-                    <option>Activity</option><option>Travel</option><option>Food</option><option>Flight</option><option>Hotel</option><option>Dining</option><option>Tickets</option><option>Transport</option><option>Other</option>
-                  </select>
+                  <Dropdown name="kind" value={entryKind} onValueChange={value => setEntryKind(value as Plan["type"] | Reservation["kind"])} options={["Activity", "Travel", "Food", "Flight", "Hotel", "Dining", "Tickets", "Transport", "Other"]} />
                 </label>
                 <Field
                   name="title"
@@ -1719,7 +1718,7 @@ export default function Home() {
             ) : modal === "reservation" ? (
               <form onSubmit={addReservation}>
                 <div className="formrow">
-                  <label>Type<select name="kind"><option>Flight</option><option>Hotel</option><option>Dining</option><option>Tickets</option><option>Transport</option><option>Other</option></select></label>
+                  <label>Type<Dropdown name="kind" options={["Flight", "Hotel", "Dining", "Tickets", "Transport", "Other"]} /></label>
                   <Field name="title" label="Reservation name" placeholder="e.g. Hotel check-in" />
                 </div>
                 <div className="formrow">
@@ -1769,10 +1768,7 @@ export default function Home() {
               <form key={editing?.type === "packing" ? editing.item.id : "new-packing"} onSubmit={addPackingItem}>
                 <Field name="item" label="What should we bring?" placeholder="e.g. Portable phone charger" defaultValue={editing?.type === "packing" ? editing.item.text : ""} />
                 <label>Who is packing it?
-                  <select name="ownerId" required defaultValue={editing?.type === "packing" ? editing.item.ownerId : people[0]?.id || ""}>
-                    {!people.length && <option value="">Add a traveler first</option>}
-                    {people.map((person) => <option value={person.id} key={person.id}>{person.name}</option>)}
-                  </select>
+                  <Dropdown name="ownerId" required defaultValue={editing?.type === "packing" ? editing.item.ownerId : people[0]?.id || ""} options={people.map(p => ({ value: p.id, label: p.name }))} />
                 </label>
                 <button className="primary confirm-save" disabled={!people.length}><Luggage size={17} /> {editing?.type === "packing" ? "Save changes" : "Add to their list"}</button>
               </form>
@@ -1824,24 +1820,11 @@ export default function Home() {
                 <div className="formrow">
                   <label>
                     Paid by
-                    <select name="paidBy" defaultValue={editing?.type === "expense" ? editing.item.paidBy : people[0]?.id}>
-                      {people.map((p) => (
-                        <option value={p.id} key={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
+                    <Dropdown name="paidBy" defaultValue={editing?.type === "expense" ? editing.item.paidBy : people[0]?.id} options={people.map(p => ({ value: p.id, label: p.name }))} />
                   </label>
                   <label>
                     Category
-                    <select name="category" defaultValue={editing?.type === "expense" ? editing.item.category : "Food"}>
-                      <option>Food</option>
-                      <option>Transport</option>
-                      <option>Activities</option>
-                      <option>Stay</option>
-                      <option>Shopping</option>
-                      <option>Other</option>
-                    </select>
+                    <Dropdown name="category" defaultValue={editing?.type === "expense" ? editing.item.category : "Food"} options={["Food", "Transport", "Activities", "Stay", "Shopping", "Other"]} />
                   </label>
                 </div>
                 <fieldset>

@@ -1,5 +1,6 @@
 "use client";
 
+import Dropdown from "./dropdown";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Camera, Download, FolderPlus, ImagePlus, X } from "lucide-react";
 import { loadAlbums, loadPhotos, saveAlbum, savePhotos, type Album, type Photo } from "@/lib/photo-storage";
@@ -141,10 +142,7 @@ export default function Photos({
         <div className="photos-toolbar">
           <label>
             Album
-            <select value={albumId ?? ""} disabled={!albums.length || busy} onChange={(event) => { setSelectedId(event.target.value); setError(""); setStatus(""); }}>
-              {!albums.length && <option value="">No albums yet</option>}
-              {albums.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}{entry.tripId ? " · Trip" : ""}</option>)}
-            </select>
+            <Dropdown label="Album" options={albums.map(a => ({ value: a.id, label: a.name }))} placeholder="No albums yet" value={albumId ?? ""} disabled={!albums.length || busy} onValueChange={id => { setSelectedId(id); setError(""); setStatus(""); }} />
           </label>
           <input ref={picker} type="file" accept="image/*" multiple hidden onChange={(event) => {
             const files = Array.from(event.currentTarget.files ?? []);

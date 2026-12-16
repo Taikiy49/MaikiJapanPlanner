@@ -1,4 +1,5 @@
 "use client";
+import Dropdown from "./dropdown";
 import { useMemo, useState } from "react";
 import { CalendarPlus, ChevronDown, CirclePlus, DollarSign, LineChart, PiggyBank, ReceiptText, Trash2, WalletCards } from "lucide-react";
 import { BudgetData, BudgetItem, budgetTotals, recordBudgetMonth } from "@/lib/budget";
@@ -25,7 +26,7 @@ export default function Budget({ value, onChange }: { value: BudgetData; onChang
       <div className="card commitments-card"><header><h2>Commitments</h2><button className="soft" aria-label="Add commitment" title="Add commitment" onClick={addItem}><CirclePlus size={18}/></button></header>
         <div className="commitment-list">{value.items.map((item) => <div className="commitment-row" key={item.id}>
           <input aria-label="Commitment name" value={item.name} onChange={(e) => updateItem(item.id, { name: e.target.value })}/>
-          <select aria-label={`${item.name} type`} value={item.kind} onChange={(e) => updateItem(item.id, { kind: e.target.value as BudgetItem["kind"] })}><option value="bill">Bill</option><option value="saving">Savings</option></select>
+          <Dropdown label={`${item.name} type`} options={[{ value: "bill", label: "Bill" }, { value: "saving", label: "Savings" }]} value={item.kind} onValueChange={kind => updateItem(item.id, { kind: kind as BudgetItem["kind"] })} />
           <label className="money-input"><DollarSign size={14}/><input aria-label={`${item.name} amount`} type="number" min="0" step="0.01" value={item.amount || ""} onChange={(e) => updateItem(item.id, { amount: Number(e.target.value) })}/></label>
           <Recurring checked={item.recurring} onChange={(recurring) => updateItem(item.id, { recurring })}/>
           <button className="icon-button" aria-label={`Remove ${item.name}`} onClick={() => onChange({ ...value, items: value.items.filter((entry) => entry.id !== item.id) })}><Trash2 size={15}/></button>

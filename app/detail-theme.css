@@ -537,3 +537,61 @@
     border-radius: 0;
   }
 }
+
+.shell button.miaki-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  color: var(--app-text);
+  background: var(--app-input);
+  border: 1px solid var(--app-control-border);
+  border-radius: 7px;
+  font: 500 14px/1.35 "Segoe UI", sans-serif;
+  text-align: left;
+}
+.shell .miaki-select > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.shell .miaki-select svg { flex: none; }
+.miaki-select[data-state="open"] svg { transform: rotate(180deg); }
+.shell .miaki-select:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+.shell .miaki-select:disabled { opacity: .6; cursor: default; }
+.miaki-options {
+  z-index: 10000;
+  width: max(132px, var(--radix-select-trigger-width));
+  max-width: var(--radix-select-content-available-width);
+  max-height: min(340px, var(--radix-select-content-available-height));
+  overflow: hidden;
+  box-shadow: 0 10px 28px #03091366;
+}
+.miaki-options, .shell .zone-options, .shell .trip-menu-panel {
+  background: var(--app-surface);
+  border: 1px solid var(--app-control-border);
+  border-radius: 8px;
+  padding: 4px;
+}
+.miaki-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  font: 500 14px/1.35 "Segoe UI", sans-serif;
+  color: var(--app-text);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.miaki-option[data-state="checked"], .miaki-option[data-highlighted] {
+  background: var(--app-selected);
+  color: var(--app-accent);
+}
+.miaki-option[data-highlighted] { outline: 1px solid var(--app-control-border); outline-offset: -1px; }
+.miaki-option svg { display: block; color: var(--app-success); }
+@media (max-width: 760px) {
+  .shell button.miaki-select, .miaki-option { min-height: 44px; font-size: 16px; }
+}
