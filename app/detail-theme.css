@@ -368,7 +368,7 @@
   .shell .confirm-dialog button.danger { background: #b52640; color: white; }
   .shell button.primary.confirm-save:enabled { background: #14734e; color: white; }
   .shell button.primary.confirm-save:enabled:hover { background: #106042; }
-  .shell .lucide-check, .shell .traveler-pack-card .pack-list label.packed small { color: var(--action-green); }
+  .shell .lucide-check { color: var(--action-green); }
   .shell .agenda-item button.check.done, .shell button.check.done {
     color: var(--action-green);
     border-color: var(--action-green);
