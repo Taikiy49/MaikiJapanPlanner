@@ -1,0 +1,12 @@
+.profiles { display: grid; gap: 10px; min-width: 0; }
+.bar, .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button[aria-pressed="true"] { box-shadow: inset 0 -2px #70b5ff; }
+.bar button:last-child { margin-left: auto; }
+.row { justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #809bbb40; overflow-wrap: anywhere; }
+.row strong { display: block; font-size: 15px; }
+.row small { opacity: .82; }
+.profiles fieldset { min-width: 0; padding: 0; border: 0; }
+.entry { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 6px; margin-bottom: 14px; }
+.entry input:nth-child(3), .entry label { grid-column: 1/-1; }
+.profiles .entry label { display: flex; flex-direction: row; gap: 7px; align-items: center; font-size: 13px; }
+.profiles .entry input[type=checkbox] { width: 16px; height: 16px; }

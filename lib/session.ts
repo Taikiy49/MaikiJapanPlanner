@@ -2,7 +2,7 @@ import { createRemoteJWKSet, jwtVerify, SignJWT } from "jose";
 
 const googleKeys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
 const allowed = new Set(["mimiumesurf@gmail.com", "taikiy49@gmail.com"]);
-export const lifetime = 7 * 24 * 3600;
+export const lifetime = 90 * 24 * 3600;
 
 export function approvedEmail(email: unknown, verified: unknown) {
   if (verified !== true || typeof email !== "string") return null;
@@ -34,13 +34,17 @@ export function issueSession(email: string) {
 }
 
 export async function validSession(token?: string) {
-  if (!token) return false;
+  return Boolean(await sessionUser(token));
+}
+
+export async function sessionUser(token?: string) {
+  if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key(), {
       algorithms: ["HS256"], issuer: "miaki", audience: "planner", requiredClaims: ["exp", "sub"],
     });
-    return allowed.has(payload.sub ?? "");
+    return payload.sub && allowed.has(payload.sub) ? { email: payload.sub, expires: payload.exp! } : null;
   } catch {
-    return false;
+    return null;
   }
 }

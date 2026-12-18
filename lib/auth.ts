@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { validSession } from "./session";
+import { issueSession, lifetime, sessionUser, validSession } from "./session";
 
 const secure = process.env.NODE_ENV === "production";
 export const cookieName = secure ? "__Host-miaki" : "miaki-dev";
@@ -14,6 +14,11 @@ export function sameOrigin(request: Request) {
 }
 
 export async function guard(request: Request) {
-  if (!await signedIn()) return Response.json({ error: "Sign in required" }, { status: 401 });
+  const jar = await cookies();
+  const user = await sessionUser(jar.get(cookieName)?.value);
+  if (!user) return Response.json({ error: "Sign in required" }, { status: 401 });
   if (request.method !== "GET" && !sameOrigin(request)) return new Response(null, { status: 403 });
+  if (user.expires - Date.now() / 1000 < lifetime - 86400) {
+    jar.set(cookieName, await issueSession(user.email), { ...options, maxAge: lifetime });
+  }
 }

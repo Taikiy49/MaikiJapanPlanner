@@ -1,4 +1,5 @@
 "use client";
+import Profiles from "./profiles";
 import Dropdown from "./dropdown";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
@@ -1742,6 +1743,7 @@ export default function Home() {
               </form>
             ) : modal === "person" ? (
               <div className="traveler-manager">
+                <Profiles />
                 <div className="traveler-list">
                   {people.map((person) => (
                     <div className="traveler-item" key={person.id}>
