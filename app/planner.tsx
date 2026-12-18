@@ -8,7 +8,7 @@ import Budget from "./budget";
 import Notes from "./notes";
 import "./dashboard.css";
 import Photos from "./photos";
-import { itineraryDates } from "@/lib/itinerary";
+import { itineraryDates, zonedDateKey } from "@/lib/itinerary";
 import { BudgetData, emptyBudget } from "@/lib/budget";
 import {
   AlertTriangle, ArrowLeft, ArrowRight, BadgeDollarSign, CalendarDays, Camera, ChevronDown, Columns3, List, CirclePlus, Compass, ExternalLink, Hotel as HotelIcon,
@@ -128,16 +128,6 @@ const testIdeas: Array<[string, string, Plan["type"], string]> = [
   ["Pack and check out", "Hotel", "Travel", "9:00 AM"],
   ["Flight home", "Airport", "Travel", "2:00 PM"],
 ];
-function zonedDateKey(date: Date, timezone: string) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
-  const part = (type: string) => parts.find((x) => x.type === type)?.value;
-  return `${part("year")}-${part("month")}-${part("day")}`;
-}
 function makeTestPlans(timezone: string) {
   const anchor = new Date(`${zonedDateKey(new Date(), timezone)}T12:00:00Z`);
   const plans = testIdeas.map(([title, place, type, time], index) => {
@@ -1209,7 +1199,7 @@ export default function Home() {
                       const arrivalTime = entry.source === "reservation" ? entry.item.arrivalTime : "";
                       return (
                         <li key={`${entry.source}-${entry.item.id}`}>
-                          <button type="button" className="dashboard-entry" onClick={() => {
+                          <button type="button" className="dashboard-entry" data-today={entry.date === todayKey} onClick={() => {
                             if (flightNumber) {
                               window.open(flightStatusUrl(flightNumber), "_blank", "noopener,noreferrer");
                             } else {
@@ -1218,7 +1208,10 @@ export default function Home() {
                               setTab("Itinerary");
                             }
                           }}>
-                            <span className="dashboard-date">{shortDate(entry.date)}</span>
+                            <span className="dashboard-date">
+                              {entry.date === todayKey && <span className="today-label">Today</span>}
+                              {shortDate(entry.date)}
+                            </span>
                             <span className="dashboard-entry-copy">
                               <b>{entry.title}</b>
                               <small>{friendlyTime(entry.time)}{arrivalTime ? ` → ${friendlyTime(arrivalTime)}` : ""}{entry.location ? ` · ${entry.location}` : ""}</small>
@@ -1246,7 +1239,7 @@ export default function Home() {
                     <ul className="dashboard-list">
                       {todayAgendaEntries.map((entry) => (
                         <li key={`today-${entry.source}-${entry.item.id}`}>
-                          <button type="button" className="dashboard-entry dashboard-entry-today" onClick={() => {
+                          <button type="button" className="dashboard-entry dashboard-entry-today" data-today="true" onClick={() => {
                             rememberAgendaDate(entry.date);
                             setTab("Itinerary");
                           }}>
@@ -1295,9 +1288,9 @@ export default function Home() {
                     <h3><Icon size={17} aria-hidden="true" /> {title} <span>{items.length}</span></h3>
                     {items.length ? (
                       <ul className="dashboard-list">
-                        {items.slice(0, 3).map((item) => (
+                        {[...items.filter(item => item.date === todayKey), ...items.filter(item => item.date !== todayKey)].slice(0, 3).map((item) => (
                           <li key={item.id}>
-                            <button type="button" className="dashboard-entry dashboard-booking" onClick={() => {
+                            <button type="button" className="dashboard-entry dashboard-booking" data-today={item.date === todayKey} onClick={() => {
                               if (item.flightNumber) {
                                 window.open(flightStatusUrl(item.flightNumber), "_blank", "noopener,noreferrer");
                               } else {
@@ -1307,7 +1300,7 @@ export default function Home() {
                             }}>
                               <span className="dashboard-entry-copy">
                                 <b>{item.title}</b>
-                                <small>{shortDate(item.date)} · {friendlyTime(item.time)}{item.arrivalTime ? ` → ${friendlyTime(item.arrivalTime)}` : ""}{item.location ? ` · ${item.location}` : ""}</small>
+                                <small>{item.date === todayKey && <span className="today-label">Today · </span>}{shortDate(item.date)} · {friendlyTime(item.time)}{item.arrivalTime ? ` → ${friendlyTime(item.arrivalTime)}` : ""}{item.location ? ` · ${item.location}` : ""}</small>
                               </span>
                               {item.flightNumber && <span className="dashboard-entry-end">{item.flightNumber}<ExternalLink size={13} aria-hidden="true" /></span>}
                             </button>
@@ -1545,7 +1538,7 @@ export default function Home() {
                 <section className="card reservations-card">
                   <Title over="BOOKED & READY" title="Bookings" action={<button onClick={() => setModal("reservation")}>＋ Add</button>} />
                   {reservations.length ? chronological(reservations).map((reservation) => (
-                    <article className="reservation" key={reservation.id}>
+                    <article className="reservation" data-today={reservation.date === todayKey} key={reservation.id}>
                       <i>{reservation.kind === "Flight" ? <Plane size={18} /> : reservation.kind === "Hotel" ? <HotelIcon size={18} /> : reservation.kind === "Dining" ? <Utensils size={18} /> : reservation.kind === "Tickets" ? <Tickets size={18} /> : <Car size={18} />}</i>
                       <div><small>{reservation.kind} · {reservation.date} · {friendlyTime(reservation.time)}{reservation.arrivalTime ? ` → ${friendlyTime(reservation.arrivalTime)}` : ""}</small><b>{reservation.flightNumber ? <><a className="flight-number" href={flightStatusUrl(reservation.flightNumber)} target="_blank" rel="noreferrer">{reservation.flightNumber} ↗</a> · </> : ""}{reservation.title}</b><span><MapLocation place={reservation.location} /></span></div>
                       <div className={`confirmation ${reservation.confirmation ? "confirmed" : "missing"}`}><small>CONFIRMATION</small><b>{reservation.confirmation || "Add number"}</b></div>
@@ -1591,10 +1584,10 @@ export default function Home() {
                   <h2>Paid by {pname(id)} <strong>{cash(purchases.reduce((sum, e) => sum + e.amount, 0))}</strong></h2>
                   {!purchases.length && <p>No purchases yet</p>}
                   {purchases.map(e => (
-                    <div className="expense" key={e.id}>
+                    <div className="expense" data-today={e.date === todayKey} key={e.id}>
                       <i>{e.category === "Food" ? <Utensils size={17} /> : e.category === "Transport" ? <TrainFront size={17} /> : e.category === "Activities" ? <Tickets size={17} /> : e.category === "Stay" ? <HotelIcon size={17} /> : <ShoppingBag size={17} />}</i>
                       <div>
-                        <b>{e.name}</b>
+                        <b>{e.name}</b>{e.date === todayKey && <span className="today-label"> Today</span>}
                         {e.splitWith.length === 1 && <small>For {pname(e.splitWith[0])} only</small>}
                         {e.notes && <em className="expense-note">{e.notes}</em>}
                       </div>
@@ -1674,13 +1667,15 @@ export default function Home() {
                   </button>
                 ))}
               </div>
-              {visibleAudit.length ? <div className="audit-list">{visibleAudit.map((entry) => (
-                <article className="audit-entry" key={entry.id}>
+              {visibleAudit.length ? <div className="audit-list">{visibleAudit.map((entry) => {
+                const isToday = zonedDateKey(new Date(entry.at), timezone) === todayKey;
+                return (
+                <article className="audit-entry" data-today={isToday} key={entry.id}>
                   <i className={`audit-icon ${entry.category.toLowerCase()}`}><ClipboardList size={16} /></i>
                   <div><span><em>{entry.category}</em><strong>{entry.action}</strong></span><h3>{entry.detail}</h3><p>{entry.actor}</p></div>
-                  <time dateTime={new Date(entry.at).toISOString()}>{new Intl.DateTimeFormat("en-US", { timeZone: timezone, month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }).format(entry.at)}</time>
+                  <time dateTime={new Date(entry.at).toISOString()}>{isToday && <span className="today-label">Today · </span>}{new Intl.DateTimeFormat("en-US", { timeZone: timezone, month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }).format(entry.at)}</time>
                 </article>
-              ))}</div> : <div className="audit-empty"><ClipboardList size={28} /><h3>No recorded changes yet</h3><p>New itinerary, expense, traveler, and packing changes will appear here automatically.</p></div>}
+              ); })}</div> : <div className="audit-empty"><ClipboardList size={28} /><h3>No recorded changes yet</h3><p>New itinerary, expense, traveler, and packing changes will appear here automatically.</p></div>}
             </section>
           </div>
         )}

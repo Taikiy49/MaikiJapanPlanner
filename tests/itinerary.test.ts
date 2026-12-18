@@ -19,3 +19,11 @@ test("handles empty, single-day, and invalid dates", () => {
   assert.deepEqual(itineraryDates([]), []);
   assert.deepEqual(itineraryDates(["", "invalid", "2026-02-30", "2026-12-18"]), ["2026-12-18"]);
 });
+
+test("today follows the selected trip timezone at midnight", async () => {
+  const { zonedDateKey } = await import("../lib/itinerary.ts");
+  const midnight = new Date("2026-12-18T08:00:00Z");
+  assert.equal(zonedDateKey(midnight, "America/Los_Angeles"), "2026-12-18");
+  assert.equal(zonedDateKey(midnight, "Pacific/Honolulu"), "2026-12-17");
+  assert.equal(zonedDateKey(new Date("2026-12-18T10:00:00Z"), "Pacific/Honolulu"), "2026-12-18");
+});

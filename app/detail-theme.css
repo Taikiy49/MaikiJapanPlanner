@@ -635,3 +635,21 @@
 .location-fields div button { width: 40px; height: 40px; color: var(--app-muted); }
 .location-fields button:hover { background: var(--app-surface-raised); }
 .location-fields button:focus-visible { outline: 2px solid currentColor; }
+
+/* Keep the existing row stripes, with an inset border that doesn't shift content. */
+@media screen {
+  .shell [data-today="true"],
+  .shell .unified-itinerary .unified-day.today .agenda-item {
+    --today-edge: color-mix(in srgb, var(--app-accent) 55%, var(--app-border));
+    box-shadow: inset 3px 0 var(--app-accent), inset 0 0 0 1px var(--today-edge);
+  }
+  .shell .today-label {
+    color: var(--app-accent);
+    font-size: 12px;
+    font-weight: 700;
+    font-style: normal;
+  }
+  .shell .dashboard-date .today-label { display: block; line-height: 1.3; }
+  .shell .dashboard-entry-today .dashboard-date,
+  .shell .unified-day.today .agenda-time b { color: var(--app-accent); }
+}
