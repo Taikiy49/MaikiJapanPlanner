@@ -621,3 +621,17 @@
 .map-location svg { display: inline; vertical-align: baseline; }
 .map-location:hover, .map-location:focus-visible { text-decoration-color: currentColor; }
 .map-location:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.map-stops, .location-fields { display: grid; gap: 6px; justify-items: start; }
+.map-stops { gap: 4px; }
+.location-fields > div { display: flex; align-items: end; width: 100%; gap: 6px; }
+.location-fields label { flex: 1; min-width: 0; }
+.location-fields button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  background: transparent; border: 0; color: var(--app-accent, #234d78);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  min-height: 32px; padding: 0; border-radius: 6px;
+}
+.location-fields div button { width: 40px; height: 40px; color: var(--app-muted); }
+.location-fields button:hover { background: var(--app-surface-raised); }
+.location-fields button:focus-visible { outline: 2px solid currentColor; }

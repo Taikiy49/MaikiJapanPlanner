@@ -195,7 +195,40 @@ function friendlyTime(time: string) {
   const hour = Number(match[1]);
   return `${hour % 12 || 12}:${match[2]} ${hour >= 12 ? "PM" : "AM"}`;
 }
-function MapLocation({ place, mapUrl }: { place: string; mapUrl?: string }) {
+// Keep one place per line in the existing shared text fields.
+function LocationFields({ initial = "", flight }: { initial: string; flight: boolean }) {
+  const [rows, setRows] = useState(() => initial.split("\n").map((value, id) => ({ id, value })));
+  const nextId = useRef(rows.length);
+  const group = useRef<HTMLDivElement>(null);
+  const focusIndex = useRef<number | null>(null);
+  useEffect(() => {
+    if (focusIndex.current === null) return;
+    group.current?.querySelectorAll("input")[focusIndex.current]?.focus();
+    focusIndex.current = null;
+  }, [rows]);
+
+  return <div className="location-fields" ref={group}>
+    {rows.map(({ id, value }, index) => (
+      <div key={id}>
+        <Field name="location" label={index ? `Location ${index + 1}` : flight ? "Route or airports (optional)" : "Location (optional)"}
+          placeholder={flight && !index ? "e.g. HNL to NRT" : "Address or venue"} required={false} defaultValue={value} />
+        {rows.length > 1 && <button type="button" aria-label={`Remove location ${index + 1}`} onClick={() => {
+          focusIndex.current = Math.min(index, rows.length - 2);
+          setRows(rows.filter(row => row.id !== id));
+        }}><X size={16} /></button>}
+      </div>
+    ))}
+    <button type="button" onClick={() => {
+      focusIndex.current = rows.length;
+      setRows([...rows, { id: nextId.current++, value: "" }]);
+    }}><CirclePlus size={15} /> Add location</button>
+  </div>;
+}
+
+function MapLocation({ place = "", mapUrl }: { place: string; mapUrl?: string }) {
+  if (place.includes("\n")) return <span className="map-stops">
+    {place.split("\n").map((stop, index) => <MapLocation key={index} place={stop} mapUrl={index === 0 ? mapUrl : undefined} />)}
+  </span>;
   const query = place.trim().replace(/\s*\(tentative\)$/i, "").replace(/\?$/, "");
   if (!query || /^(?:TBA|TBD|Location TBA|[A-Z]{3} to [A-Z]{3})$/i.test(query)) return <>{place}</>;
 
@@ -644,8 +677,8 @@ export default function Home() {
   const visiblePlans = searchText ? plans.filter((item) => `${item.title} ${item.place} ${item.notes || ""} ${item.type} ${item.date} ${item.time}`.toLowerCase().includes(searchText)) : plans;
   const visibleReservations = searchText ? reservations.filter((item) => `${item.title} ${item.location} ${item.notes || ""} ${item.kind} ${item.flightNumber || ""} ${item.confirmation} ${item.date} ${item.time}`.toLowerCase().includes(searchText)) : reservations;
   const allAgendaEntries = chronological([
-    ...plans.map((item) => ({ source: "plan" as const, item, date: item.date, time: item.time, kind: item.type, title: item.title, location: item.place })),
-    ...reservations.map((item) => ({ source: "reservation" as const, item, date: item.date, time: item.time, kind: item.kind, title: item.title, location: item.location })),
+    ...plans.map((item) => ({ source: "plan" as const, item, date: item.date, time: item.time, kind: item.type, title: item.title, location: (item.place || "").replaceAll("\n", " · ") })),
+    ...reservations.map((item) => ({ source: "reservation" as const, item, date: item.date, time: item.time, kind: item.kind, title: item.title, location: (item.location || "").replaceAll("\n", " · ") })),
   ]);
   const upcomingAgendaEntries = allAgendaEntries.filter((entry) => entry.date >= todayKey);
   const overviewTimeline = (upcomingAgendaEntries.length ? upcomingAgendaEntries : allAgendaEntries.slice(-6)).slice(0, 6);
@@ -781,12 +814,13 @@ export default function Home() {
     const chosenDate = String(f.get("date")) || calendarDate || todayKey;
     rememberAgendaDate(chosenDate);
     const editedId = editing?.type === "plan" || editing?.type === "reservation" ? editing.item.id : Date.now();
+    const location = f.getAll("location").map(value => String(value).trim()).filter(Boolean).join("\n");
     if (!isPlanKind) {
       const next: Reservation = {
         id: editedId, kind, title: String(f.get("title")), date: chosenDate,
         notes: String(f.get("notes") || "").trim(),
         time: normalizeTime(String(f.get("time") || "")), arrivalTime: normalizeTime(String(f.get("arrivalTime") || "")),
-        location: String(f.get("location") || "").trim(), confirmation: String(f.get("confirmation") || "").trim(),
+        location, confirmation: String(f.get("confirmation") || "").trim(),
         flightNumber: String(f.get("flightNumber") || "").trim(),
       };
       setPlans((items) => editing?.type === "plan" ? items.filter((item) => item.id !== editedId) : items);
@@ -800,7 +834,8 @@ export default function Home() {
           id: editedId,
           date: chosenDate,
           title: String(f.get("title")),
-          place: String(f.get("place") || "").trim(),
+          place: location,
+          mapUrl: editing?.type === "plan" && editing.item.place?.split("\n")[0] === location.split("\n")[0] ? editing.item.mapUrl : undefined,
       time: normalizeTime(String(f.get("time") || "")),
           type: kind as Plan["type"],
           endTime: normalizeTime(String(f.get("endTime") || "")),
@@ -1687,8 +1722,8 @@ export default function Home() {
                   />
                   <Field name="time" label="Time (optional)" required={false} placeholder="e.g. 8:30 AM" defaultValue={editing?.type === "plan" || editing?.type === "reservation" ? friendlyTime(editing.item.time) : ""} />
                 </div>
-                {entryKind === "Activity" || entryKind === "Travel" || entryKind === "Food" ? <Field name="place" label="Place (optional)" placeholder="Add one if it helps" required={false} defaultValue={editing?.type === "plan" ? editing.item.place : ""} /> : <>
-                  <Field name="location" label={entryKind === "Flight" ? "Route or airports (optional)" : "Location (optional)"} placeholder={entryKind === "Flight" ? "e.g. HNL to NRT" : "Address or venue"} required={false} defaultValue={editing?.type === "reservation" ? editing.item.location : ""} />
+                <LocationFields flight={entryKind === "Flight"} initial={editing?.type === "plan" ? editing.item.place : editing?.type === "reservation" ? editing.item.location : ""} />
+                {entryKind !== "Activity" && entryKind !== "Travel" && entryKind !== "Food" && <>
                   {entryKind === "Flight" && <div className="formrow"><Field name="flightNumber" label="Flight number (optional)" placeholder="e.g. NH181" required={false} defaultValue={editing?.type === "reservation" ? editing.item.flightNumber : ""} /><Field name="arrivalTime" label="Arrival time (optional)" required={false} placeholder="e.g. 4:15 PM" defaultValue={editing?.type === "reservation" ? friendlyTime(editing.item.arrivalTime || "") : ""} /></div>}
                   <Field name="confirmation" label="Confirmation number (optional)" placeholder="Booking reference" required={false} defaultValue={editing?.type === "reservation" ? editing.item.confirmation : ""} />
                 </>}
