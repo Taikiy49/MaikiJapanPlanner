@@ -1,7 +1,7 @@
 import type { Field } from "./profile";
 
 export const basics = ["First name", "Middle name", "Last name", "Birth month", "Birth day", "Birth year"];
-const months = "January February March April May June July August September October November December".split(" ");
+export const months = "January February March April May June July August September October November December".split(" ");
 
 function birthday(value: string) {
   const iso = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
@@ -51,4 +51,24 @@ export function validBirthday(rows: Field[]) {
   const [m,d,y] = parts.map(Number);
   const date = new Date(y,m-1,d);
   return date <= new Date() && date.getFullYear() === y && date.getMonth() === m-1 && date.getDate() === d;
+}
+
+export const loyalty = ["Delta SkyMiles", "Southwest Rapid Rewards", "Atmos Rewards"];
+export const fixedCount = basics.length + loyalty.length;
+
+export function travelerRows(fields: Field[]) {
+  const rows = profileRows(fields, true);
+  const extras = rows.splice(basics.length);
+  for (const label of loyalty) {
+    const i = extras.findIndex(f => f.label.trim().toLowerCase() === label.toLowerCase());
+    rows.push(i < 0 ? { label, value: "", shared: true } : extras.splice(i, 1)[0]);
+  }
+  return [...rows, ...extras];
+}
+
+export function profileSummary(rows: Field[], fallback: string) {
+  const name = rows.slice(0,3).map(f => f.value).filter(Boolean).join(" ");
+  const [month,day,year] = rows.slice(3,6).map(f => f.value);
+  const date = month && day && year ? months[Number(month)-1] + " " + Number(day) + ", " + year : "";
+  return [{label:"Full name", value:name || fallback}, {label:"Date of birth", value:date}, ...rows.slice(6)];
 }

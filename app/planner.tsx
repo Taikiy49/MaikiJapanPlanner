@@ -18,7 +18,7 @@ import {
 
 const sidebarWidths = { expanded: 12, collapsed: 4 };
 
-type Person = { id: number; name: string; color: string };
+type Person = { account?: string; id: number; name: string; color: string };
 type Expense = {
   id: number;
   name: string;
@@ -68,9 +68,8 @@ type EditTarget =
   | { type: "reservation"; item: Reservation }
   | { type: "expense"; item: Expense }
   | { type: "packing"; item: PackingItem }
-  | { type: "link"; item: TripLink }
-  | { type: "person"; item: Person };
-type ConfirmAction = { type: "trip" } | { type: "person"; item: Person };
+  | { type: "link"; item: TripLink };
+type ConfirmAction = { type: "trip" };
 type CalendarView = "month" | "week" | "agenda";
 type SharedPlannerState = {
   tripName: string;
@@ -303,6 +302,10 @@ const cash = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
     n,
   );
+function defaultPair(): Person[] {
+  return ["Mia", "Taiki"].map((name,i) => ({ id:i+1, account:name, name, color:palette[i] }));
+}
+
 function ledger(people: Person[], expenses: Expense[]) {
   const balances = new Map(people.map((p) => [p.id, 0]));
   expenses.forEach((e) => {
@@ -422,7 +425,7 @@ export default function Home() {
   function applySharedState(state: SharedPlannerState) {
     setTripName(state.tripName || "Our next adventure");
     setPlans(Array.isArray(state.plans) ? state.plans : []);
-    setPeople(Array.isArray(state.people) ? state.people : []);
+    setPeople(Array.isArray(state.people) && state.people.length ? state.people : defaultPair());
     setExpenses(Array.isArray(state.expenses) ? state.expenses : []);
     setReservations(Array.isArray(state.reservations) ? state.reservations : []);
     setDecisions(Array.isArray(state.decisions) ? state.decisions : []);
@@ -843,45 +846,6 @@ export default function Home() {
     setModal(null);
     setToast(editing ? "Itinerary item updated" : "Plan added");
   }
-  function addPerson(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget),
-      name = String(f.get("name")).trim();
-    if (!name) return;
-    setPeople((v) => editing?.type === "person"
-      ? v.map((person) => person.id === editing.item.id ? { ...person, name } : person)
-      : [...v, { id: Date.now(), name, color: palette[v.length % palette.length] }]);
-    logActivity("Traveler", editing?.type === "person" ? "Updated" : "Added", name);
-    setModal(null);
-    setToast(editing?.type === "person" ? `${name} updated` : `${name} joined the trip`);
-  }
-  function removePerson(person: Person) {
-    if (people.length <= 1) {
-      setToast("Keep at least one traveler on the trip");
-      return;
-    }
-    setPeople((v) => v.filter((x) => x.id !== person.id));
-    setExpenses((v) =>
-      v
-        .map((x) => ({
-          ...x,
-          splitWith: x.splitWith.filter((id) => id !== person.id).length
-            ? x.splitWith.filter((id) => id !== person.id)
-            : [x.paidBy],
-        }))
-        .filter((x) => x.paidBy !== person.id),
-    );
-    setPacking((items) => items.map((item) => item.ownerId === person.id ? { ...item, ownerId: 0 } : item));
-    logActivity("Traveler", "Removed", person.name);
-    setToast(`${person.name} was removed`);
-  }
-  function requestRemovePerson(person: Person) {
-    if (people.length <= 1) {
-      setToast("Keep at least one traveler on the trip");
-      return;
-    }
-    setConfirming({ type: "person", item: person });
-  }
   function addExpense(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget),
@@ -963,7 +927,7 @@ export default function Home() {
     if (!name) return;
     const id = `trip-${Date.now()}`;
     const newTrip: TripRecord = {
-      id, createdAt: Date.now(), tripName: name, plans: [], people: [], expenses: [],
+      id, createdAt: Date.now(), tripName: name, plans: [], people: defaultPair().map(p => people.find(existing => (existing.account ?? existing.name) === p.name) ?? p), expenses: [],
       reservations: [], decisions: [], tripLinks: [], tripNotes: "", packing: [], packed: [], timezone, auditLog: [],
     };
     setTrips((items) => [...items.map((trip) => trip.id === activeTripId ? currentTripRecord(activeTripId) : trip), newTrip]);
@@ -1738,34 +1702,9 @@ export default function Home() {
               </form>
             ) : modal === "person" ? (
               <div className="traveler-manager">
-                <Profiles />
-                <div className="traveler-list">
-                  {people.map((person) => (
-                    <div className="traveler-item" key={person.id}>
-                      <Avatar p={person} />
-                      <b>{person.name}</b>
-                      <button type="button" className="edit" aria-label={`Edit ${person.name}`} title={`Edit ${person.name}`} onClick={() => setEditing({ type: "person", item: person })}><Pencil size={17} /></button>
-                      <button
-                        type="button"
-                        aria-label={`Remove ${person.name}`}
-                        title={people.length <= 1 ? "Keep at least one traveler" : `Remove ${person.name}`}
-                        disabled={people.length <= 1}
-                        onClick={() => requestRemovePerson(person)}
-                      >
-                        <Trash2 size={17} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                <form key={editing?.type === "person" ? editing.item.id : "new-person"} onSubmit={addPerson}>
-                  <Field
-                    name="name"
-                    label="Traveler name"
-                    placeholder="e.g. Jamie"
-                    defaultValue={editing?.type === "person" ? editing.item.name : ""}
-                  />
-                  <button className="primary confirm-save">{editing?.type === "person" ? "Save traveler" : "Add traveler"}</button>
-                </form>
+                <Profiles onFirstName={(owner, name) => setPeople(current => current.map(person =>
+                  (person.account ?? person.name) === owner ? { ...person, account: owner, name } : person
+                ))} />
               </div>
             ) : modal === "reservation" ? (
               <form onSubmit={addReservation}>
@@ -1909,16 +1848,14 @@ export default function Home() {
             <button className="confirm-close" aria-label="Never mind and close" onClick={() => setConfirming(null)}><X size={18} /></button>
             <i className="confirm-warning"><AlertTriangle size={24} /></i>
             <small>PLEASE DOUBLE-CHECK</small>
-            <h2 id="confirm-title">{confirming.type === "trip" ? `Delete “${tripName}”?` : `Remove ${confirming.item.name}?`}</h2>
-            <p id="confirm-description">{confirming.type === "trip" ? "This removes the entire trip and everything saved inside it from the shared planner." : "This traveler will be removed from the trip. Their paid expenses will also be removed, and their packing items will become unassigned."}</p>
-            {confirming.type === "trip" ? <div className="confirm-impact">
+            <h2 id="confirm-title">Delete “{tripName}”?</h2>
+            <p id="confirm-description">This removes the entire trip and everything saved inside it from the shared planner.</p>
+            <div className="confirm-impact">
               <span><b>{plans.length + reservations.length}</b> itinerary items</span><span><b>{expenses.length}</b> expenses</span><span><b>{people.length}</b> travelers</span><span><b>{packing.length}</b> packing items</span>
-            </div> : <div className="confirm-impact person-impact">
-              <span><b>{expenses.filter((expense) => expense.paidBy === confirming.item.id).length}</b> paid expenses removed</span><span><b>{packing.filter((item) => item.ownerId === confirming.item.id).length}</b> packing items unassigned</span>
-            </div>}
+            </div>
             <div className="confirm-actions">
               <button className="cancel" autoFocus onClick={() => setConfirming(null)}>Never mind</button>
-              <button className="danger" onClick={() => { if (confirming.type === "trip") removeCurrentTrip(); else removePerson(confirming.item); setConfirming(null); }}><Trash2 size={17} /> {confirming.type === "trip" ? "Delete trip" : "Remove traveler"}</button>
+              <button className="danger" onClick={() => { removeCurrentTrip(); setConfirming(null); }}><Trash2 size={17} /> Delete trip</button>
             </div>
           </section>
         </div>

@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { get, put } from "@vercel/blob";
 import { cookieName, sameOrigin } from "@/lib/auth";
 import { sessionUser } from "@/lib/session";
-import { seal, unseal, sharedFields, validFields, type Owner } from "@/lib/profile";
+import { seal, unseal, validFields, type Owner } from "@/lib/profile";
 
 async function viewer(): Promise<Owner | null> {
   const user = await sessionUser((await cookies()).get(cookieName)?.value);
@@ -26,7 +26,7 @@ export async function GET() {
   if (!owner) return new Response(null, { status: 401 });
   const partner = owner === "Taiki" ? "Mia" : "Taiki";
   const [mine, other] = await Promise.all([read(owner), read(partner)]);
-  return Response.json({ owner, partner, ...mine, shared: sharedFields(other.fields) }, { headers });
+  return Response.json({ owner, partner, ...mine, shared: other.fields }, { headers });
 }
 
 export async function PUT(request: Request) {
@@ -37,7 +37,7 @@ export async function PUT(request: Request) {
   if (!validFields(body?.fields)) return new Response(null, { status: 400 });
   const current = await read(owner);
   if (current.version !== body.version) return new Response(null, { status: 409 });
-  const file = await put(path(owner), await seal(owner, body.fields), {
+  const file = await put(path(owner), await seal(owner, body.fields.map((field: import("@/lib/profile").Field) => ({ ...field, shared: true }))), {
     access: "private", addRandomSuffix: false, allowOverwrite: !!current.version,
     ifMatch: current.version ?? undefined,
   });

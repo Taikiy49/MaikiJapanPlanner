@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Eye, EyeOff, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import type { Field, Owner } from "@/lib/profile";
-import { basics, isBasic, profileRows, validBirthday } from "@/lib/profile-basics";
+import { isBasic, travelerRows, validBirthday, fixedCount, months, loyalty, profileSummary } from "@/lib/profile-basics";
 import Dropdown from "./dropdown";
 import styles from "./profiles.module.css";
 
@@ -11,12 +11,12 @@ type DraftField = Field & { custom?: boolean };
 
 type Profile = { owner: Owner; partner: Owner; fields: Field[]; shared: Field[]; version: string | null };
 
-export default function Profiles() {
+export default function Profiles({ onFirstName }: { onFirstName: (owner: Owner, name: string) => void }) {
   const [data, setData] = useState<Profile>();
   const [draft, setDraft] = useState<DraftField[]>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("Loading profiles…");
-  const [shown, setShown] = useState(false);
+
   const [mine, setMine] = useState(true);
 
   useEffect(() => {
@@ -32,21 +32,24 @@ export default function Profiles() {
   }, []);
 
   if (!data) return <p role="status">{message}</p>;
-  const fields = mine ? profileRows(data.fields, data.owner === "Taiki") : profileRows(data.shared, false).filter(field => field.value);
+  const own = travelerRows(data.fields);
+  const other = travelerRows(data.shared);
+  const fields = mine ? own : other;
+  const selected = mine ? data.owner : data.partner;
 
   const names = new Map<string, string>();
   for (const { label } of [...data.fields, ...data.shared]) {
     const key = label.trim().toLowerCase();
-    if (!isBasic(key) && !names.has(key)) names.set(key, label.trim());
+    if (!isBasic(key) && !loyalty.some(l => l.toLowerCase() === key) && !names.has(key)) names.set(key, label.trim());
   }
   const choices = Array.from(names, ([key, label]) => ({ value: "name:" + key, label }));
   choices.push({ value: "custom", label: "Custom field…" });
-  const blank = { label: "", value: "", shared: data.owner === "Taiki" };
+  const blank = { label: "", value: "", shared: true };
 
   async function save() {
     if (!draft || !data) return;
     if (!validBirthday(draft)) return setMessage("Enter a valid birth month, day and four-digit year, or leave all three blank.");
-    const saved = draft.filter((field, i) => i >= basics.length || field.value.trim()).map(({ label, value, shared }) => ({ label: label.trim(), value, shared }));
+    const saved = draft.filter((field, i) => i >= fixedCount || field.value.trim()).map(({ label, value }) => ({ label: label.trim(), value: value.trim(), shared: true }));
     if (saved.some(field => !field.label)) return setMessage("Enter a field name.");
     setBusy(true);
     try {
@@ -58,7 +61,7 @@ export default function Profiles() {
       if (!response.ok) throw new Error();
       setData({ ...data, fields: saved, version: (await response.json()).version });
       setDraft(undefined);
-      setShown(false);
+      onFirstName(data.owner, draft[0].value.trim() || data.owner);
       setMessage("Profile saved.");
     } catch {
       setMessage("Couldn’t save. Please try again.");
@@ -68,14 +71,14 @@ export default function Profiles() {
   }
 
   return <div className={styles.profiles}>
-    <div className={styles.bar}>
-      {draft ? <h3>My profile <small>Share with {data.partner}</small></h3> : [data.owner, data.partner].map(name => <button type="button" key={name}
-        className="soft" aria-pressed={mine === (name === data.owner)} disabled={!!draft}
-        onClick={() => { setMine(name === data.owner); setShown(false); setMessage(""); }}>
-        {name === data.owner ? "My profile" : name + "’s profile"}
-      </button>)}
-      {(!!fields.length || !!draft) && <button type="button" className="soft" aria-label={shown ? "Hide values" : "Show values"}
-        onClick={() => setShown(!shown)}>{shown ? <EyeOff size={17}/> : <Eye size={17}/>}</button>}
+    <div className={styles.tabs} role="group" aria-label="Traveler profiles">
+      {(["Mia","Taiki"] as const).map(account => {
+        const name = (account === data.owner ? own : other)[0].value || account;
+        return <button key={account} type="button" aria-pressed={selected === account}
+          disabled={!!draft && selected !== account} onClick={() => { setMine(account === data.owner); setMessage(""); }}>
+          <span aria-hidden="true" className="avatar">{name.slice(0,2).toUpperCase()}</span>{name}
+        </button>;
+      })}
     </div>
     {draft ? <form onSubmit={event => { event.preventDefault(); void save(); }} autoComplete="off">
       <fieldset disabled={busy}>
@@ -86,25 +89,29 @@ export default function Profiles() {
               const index = start + offset;
               const update = (patch: Partial<Field>) => setDraft(draft.map((f,j) => j === index ? {...f,...patch} : f));
               return <div key={field.label}>
-                <label className={styles.part}>{start ? ["Month", "Day", "Year"][offset] : field.label}
-                  <input name={["given-name","additional-name","family-name","bday-month","bday-day","bday-year"][index]}
-                    placeholder={start ? ["MM","DD","YYYY"][offset] : offset === 1 ? "Optional" : field.label}
-                    autoComplete="off" type={shown ? "text" : "password"} inputMode={start ? "numeric" : "text"}
-                    maxLength={start ? (offset === 2 ? 4 : 2) : 400} value={field.value}
-                    onChange={e => update({value:e.target.value})}/>
-                </label>
-                <label className={styles.share}>
-                  <input type="checkbox" role="switch" aria-label={"Share " + field.label + " with " + data.partner}
-                    checked={field.shared} onChange={e => update({shared:e.target.checked})}/>
-                  <span>Share</span>
-                </label>
+                {index === 3 ? <div className={styles.part}>Month
+                  <Dropdown label="Birth month" disabled={busy} value={field.value ? String(Number(field.value)) : "none"}
+                    options={[{label:"Month",value:"none"}, ...months.map((label,i) => ({label,value:String(i+1)}))]}
+                    onValueChange={value => update({value: value === "none" ? "" : value})}/>
+                </div> : <label className={styles.part}>{start ? (index === 4 ? "Day" : "Year") : field.label}
+                  <input autoComplete={["given-name","additional-name","family-name","","bday-day","bday-year"][index]}
+                    placeholder={start ? (index === 4 ? "DD" : "YYYY") : offset === 1 ? "Optional" : field.label}
+                    inputMode={start ? "numeric" : "text"} maxLength={start ? (index === 4 ? 2 : 4) : 400}
+                    value={field.value} onChange={e => update({value:e.target.value})}/>
+                </label>}
               </div>;
             })}
           </div>
         </div>)}
-        {draft.length > basics.length && <div className={styles.columns} aria-hidden="true"><span>Field</span><span>Value</span><span>Share with {data.partner}</span></div>}
-        {draft.slice(basics.length).map((field, offset) => {
-          const i = offset + basics.length;
+        <div className={styles.basicGroup}>
+          <h4>Airline loyalty numbers</h4>
+          {loyalty.map((label,i) => <label className={styles.airline} key={label}>{label}
+            <input value={draft[6+i].value} maxLength={400} placeholder="Member number" autoComplete="off"
+              onChange={e => setDraft(draft.map((field,j) => j === 6+i ? {...field,value:e.target.value} : field))}/>
+          </label>)}
+        </div>
+        {draft.slice(fixedCount).map((field, offset) => {
+          const i = offset + fixedCount;
           const change = (patch: Partial<DraftField>) => setDraft(draft.map((f,j) => i === j ? {...f,...patch} : f));
           return <div key={i} className={styles.entry}>
             <div className={styles.name}>
@@ -118,30 +125,25 @@ export default function Profiles() {
                 aria-label={"Custom field name " + (i+1)} placeholder="Field name" value={field.label}
                 onChange={e => change({label:e.target.value})}/>}
             </div>
-            <input required maxLength={400} aria-label={field.label || "Value"} placeholder="Value" type={shown ? "text" : "password"}
-              autoComplete="new-password" value={field.value} onChange={e => change({value:e.target.value})}/>
-            <label className={styles.share}>
-              <input type="checkbox" role="switch" aria-label={"Share " + (field.label || "field " + (i+1)) + " with " + data.partner}
-                checked={field.shared} onChange={e => change({shared:e.target.checked})}/>
-              <span>Share with {data.partner}</span>
-            </label>
+            <input required maxLength={400} aria-label={field.label || "Value"} placeholder="Value" autoComplete="off" value={field.value} onChange={e => change({value:e.target.value})}/>
             <button className={styles.remove} type="button" aria-label={"Remove " + (field.label || "field")} onClick={() => setDraft(draft.filter((_,j) => i !== j))}><Trash2 size={16}/></button>
           </div>;
         })}
         <div className={styles.actions}>
-          <button className={styles.add} type="button" disabled={draft.length >= 66} onClick={() => setDraft([...draft,blank])}><Plus size={15}/> Add field</button>
-          <button className={styles.cancel} type="button" onClick={() => { setDraft(undefined); setShown(false); setMessage(""); }}>Cancel</button>
+          <button className={styles.add} type="button" disabled={draft.length >= 69} onClick={() => setDraft([...draft,blank])}><Plus size={15}/> Add field</button>
+          <button className={styles.cancel} type="button" onClick={() => { setDraft(undefined); setMessage(""); }}>Cancel</button>
           <button className="primary" type="submit">{busy ? "Saving…" : "Save profile"}</button>
         </div>
       </fieldset>
     </form> : <>
-      {fields.map((field,i) => <div className={styles.row} key={i}>
-        <div><small>{field.label}</small><strong>{!field.value ? "Not set" : shown ? field.value : "••••••••"}</strong></div>
-        {mine && field.value && <small>{field.shared ? "Shared with " + data.partner : "Only me"}</small>}
-      </div>)}
-      {mine ? <button type="button" className="soft" onClick={() => { setDraft(fields); setMessage(""); }}>
-        Edit profile
-      </button> : !fields.length && <p>No details shared yet.</p>}
+      <dl className={styles.details}>
+        {profileSummary(fields, selected).map((field,i) => <div className={styles.row} key={i}>
+          <dt>{field.label}</dt><dd>{field.value || "—"}</dd>
+        </div>)}
+      </dl>
+      {mine && <button type="button" className="soft" onClick={() => { setDraft(fields); setMessage(""); }}>
+        <Pencil size={15}/> Edit profile
+      </button>}
     </>}
     {message && <p role="status">{message}</p>}
   </div>;

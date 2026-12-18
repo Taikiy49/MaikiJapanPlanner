@@ -21,3 +21,12 @@ test("split legacy values without changing visibility or custom fields", () => {
   rows[5].value = "";
   assert.ok(!validBirthday(rows));
 });
+
+test("profiles combine name and birthday and preserve loyalty numbers", async () => {
+  const {profileSummary, travelerRows} = await import("../lib/profile-basics.ts");
+  const rows = travelerRows(["Sam Rivera","April 9, 2004","00123"].map((value,i)=>({
+    label:["Full name","Date of birth","Delta SkyMiles"][i], value, shared:true
+  })));
+  assert.deepEqual(profileSummary(rows,"Sam").map(f=>f.value),["Sam Rivera","April 9, 2004","00123","",""]);
+  assert.equal(travelerRows([]).length,9);
+});
