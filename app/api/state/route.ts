@@ -1,3 +1,4 @@
+import { guard } from "@/lib/auth";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -27,6 +28,12 @@ async function proxyToEc2(request: Request, body?: string) {
   }
 }
 
+async function stateGuard(request: Request) {
+  // Only the standalone database origin accepts the server-to-server key.
+  if (!process.env.VERCEL && !ec2Origin && process.env.DB_API_SECRET && isAuthorized(request)) return;
+  return guard(request);
+}
+
 function isAuthorized(request: Request) {
   return !process.env.DB_API_SECRET || request.headers.get("x-miaki-api-key") === process.env.DB_API_SECRET;
 }
@@ -49,6 +56,8 @@ const initialState = {
 };
 
 export async function GET(request: Request) {
+  const denied = await stateGuard(request);
+  if (denied) return denied;
   const proxied = await proxyToEc2(request);
   if (proxied) return proxied;
   if (!isAuthorized(request)) {
@@ -69,6 +78,8 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  const denied = await stateGuard(request);
+  if (denied) return denied;
   const contentLength = Number(request.headers.get("content-length") || 0);
   if (contentLength > 1_000_000) {
     return NextResponse.json({ error: "Planner data is too large." }, { status: 413 });

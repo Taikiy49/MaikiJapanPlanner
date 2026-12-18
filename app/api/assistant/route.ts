@@ -1,6 +1,9 @@
+import { guard } from "@/lib/auth";
 import { generateText } from "ai";
 
 export async function POST(request: Request) {
+  const denied = await guard(request);
+  if (denied) return denied;
   const { question, context } = await request.json();
   if (!question || typeof question !== "string") {
     return Response.json({ error: "Ask a trip-planning question." }, { status: 400 });

@@ -1,3 +1,4 @@
+import { guard } from "@/lib/auth";
 import { generateText } from "ai";
 import { BudgetData, emptyBudget } from "@/lib/budget";
 
@@ -11,6 +12,8 @@ function localParse(text: string, current: BudgetData) {
   return next;
 }
 export async function POST(request: Request) {
+  const denied = await guard(request);
+  if (denied) return denied;
   const { text, current } = await request.json();
   if (typeof text !== "string" || !text.trim()) return Response.json({ error: "Describe the budget values to update." }, { status: 400 });
   const fallback = localParse(text, current || emptyBudget());
