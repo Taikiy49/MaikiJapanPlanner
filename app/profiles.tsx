@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Eye, EyeOff, Plus, X } from "lucide-react";
+import { Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import type { Field, Owner } from "@/lib/profile";
 import Dropdown from "./dropdown";
 import styles from "./profiles.module.css";
@@ -66,7 +66,7 @@ export default function Profiles() {
 
   return <div className={styles.profiles}>
     <div className={styles.bar}>
-      {[data.owner, data.partner].map(name => <button type="button" key={name}
+      {draft ? <h3>My profile</h3> : [data.owner, data.partner].map(name => <button type="button" key={name}
         className="soft" aria-pressed={mine === (name === data.owner)} disabled={!!draft}
         onClick={() => { setMine(name === data.owner); setShown(false); setMessage(""); }}>
         {name === data.owner ? "My profile" : name + "’s profile"}
@@ -76,6 +76,7 @@ export default function Profiles() {
     </div>
     {draft ? <form onSubmit={event => { event.preventDefault(); void save(); }} autoComplete="off">
       <fieldset disabled={busy}>
+        <div className={styles.columns} aria-hidden="true"><span>Field</span><span>Value</span><span>Share with {data.partner}</span></div>
         {draft.map((field, i) => {
           const change = (patch: Partial<DraftField>) => setDraft(draft.map((f,j) => i === j ? {...f,...patch} : f));
           return <div key={i} className={styles.entry}>
@@ -90,15 +91,19 @@ export default function Profiles() {
                 aria-label={"Custom field name " + (i+1)} placeholder="Field name" value={field.label}
                 onChange={e => change({label:e.target.value})}/>}
             </div>
-            <button type="button" aria-label={"Remove " + (field.label || "field")} onClick={() => setDraft(draft.filter((_,j) => i !== j))}><X size={16}/></button>
             <input required maxLength={400} aria-label={field.label || "Value"} placeholder="Value" type={shown ? "text" : "password"}
               autoComplete="new-password" value={field.value} onChange={e => change({value:e.target.value})}/>
-            <label><input type="checkbox" checked={field.shared} onChange={e => change({shared:e.target.checked})}/> Share with {data.partner}</label>
+            <label className={styles.share}>
+              <input type="checkbox" role="switch" aria-label={"Share " + (field.label || "field " + (i+1)) + " with " + data.partner}
+                checked={field.shared} onChange={e => change({shared:e.target.checked})}/>
+              <span>Share with {data.partner}</span>
+            </label>
+            <button className={styles.remove} type="button" aria-label={"Remove " + (field.label || "field")} onClick={() => setDraft(draft.filter((_,j) => i !== j))}><Trash2 size={16}/></button>
           </div>;
         })}
-        <div className={styles.bar}>
-          <button className="soft" type="button" disabled={draft.length >= 60} onClick={() => setDraft([...draft,blank])}><Plus size={15}/> Add field</button>
-          <button type="button" onClick={() => { setDraft(undefined); setShown(false); setMessage(""); }}>Cancel</button>
+        <div className={styles.actions}>
+          <button className={styles.add} type="button" disabled={draft.length >= 60} onClick={() => setDraft([...draft,blank])}><Plus size={15}/> Add field</button>
+          <button className={styles.cancel} type="button" onClick={() => { setDraft(undefined); setShown(false); setMessage(""); }}>Cancel</button>
           <button className="primary" type="submit">{busy ? "Saving…" : "Save profile"}</button>
         </div>
       </fieldset>
