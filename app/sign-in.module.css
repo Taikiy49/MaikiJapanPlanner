@@ -1,0 +1,61 @@
+.screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px 12px;
+  background: #0b1422;
+  color: #edf4ff;
+  text-align: center;
+}
+
+.panel {
+  width: min(100%, 390px);
+  min-width: 0;
+  overflow: hidden;
+  background: #132338;
+  border: 1px solid #2c425c;
+  border-radius: 20px;
+  padding-bottom: 38px;
+  box-shadow: 0 16px 48px #02091444;
+}
+
+.sky {
+  display: block;
+  width: 100%;
+  background: linear-gradient(#142942, #32628e);
+}
+
+.panel h1 {
+  margin: 6px 0;
+  font-size: 36px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -.04em;
+  color: inherit;
+}
+
+.panel p {
+  margin: 0 16px;
+  color: #bccce0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.google {
+  display: grid;
+  justify-content: center;
+  color-scheme: light;
+  min-height: 40px;
+  width: 256px;
+  margin: 24px auto 0;
+}
+
+.google:focus-within {
+  outline: 3px solid #88c4ff;
+  outline-offset: 4px;
+  border-radius: 5px;
+}
+
+.panel [role="status"]:not(:empty) {
+  margin-top: 18px;
+}
