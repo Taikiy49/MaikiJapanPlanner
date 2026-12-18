@@ -39,7 +39,7 @@
   border-radius: 7px;
   font-size: 15px;
 }
-.profiles .entry .share {
+.profiles .share {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -51,7 +51,7 @@
   gap: 8px;
 }
 .share span { display: none; }
-.profiles .entry .share input[type=checkbox] {
+.profiles .share input[type=checkbox] {
   appearance: none;
   width: 34px;
   height: 20px;
@@ -63,7 +63,7 @@
   background: #506078;
   cursor: pointer;
 }
-.profiles .entry .share input[type=checkbox]:checked { background: #387ac0; }
+.profiles .share input[type=checkbox]:checked { background: #387ac0; }
 .share input::after {
   content: "";
   display: block;
@@ -94,9 +94,23 @@
   .name { grid-area: 1 / 1; }
   .remove { grid-area: 1 / 2; }
   .entry > input { grid-column: 1 / -1; }
-  .profiles .entry .share { grid-column: 1 / -1; justify-content: start; }
+  .profiles .share { grid-column: 1 / -1; justify-content: start; }
   .share span { display: inline; }
   .profiles .entry input:not([type=checkbox]) { font-size: 16px; min-height: 44px; }
   .profiles .actions button { font-size: 13px; min-height: 44px; }
   .profiles .actions button[type=submit] { padding: 0 10px; }
+}
+
+.bar h3 small { margin-left: 12px; font-size: 13px; font-weight: 500; color: var(--app-muted); }
+.basicGroup { padding: 8px 0; border-bottom: 1px solid var(--app-border); margin-bottom: 12px; }
+.basicGroup h4 { font-size: 15px; margin: 0 0 8px; color: var(--app-text); }
+.parts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.profiles .parts .part { display: grid; gap: 5px; font-size: 13px; font-weight: 500; color: var(--app-muted); }
+.profiles .parts .part input { width: 100%; min-width: 0; margin: 0; font-size: 16px; border-color: var(--app-border); }
+.profiles .parts .share { justify-content: start; gap: 6px; }
+.parts .share span { display: inline; }
+@container (max-width: 370px) {
+  .parts { gap: 6px; }
+  .profiles .parts .part input { padding-inline: 6px; }
+  .profiles .parts .share { font-size: 12px; gap: 4px; }
 }

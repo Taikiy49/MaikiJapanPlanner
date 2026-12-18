@@ -4,7 +4,7 @@ export type Field = { label: string; value: string; shared: boolean };
 export type Owner = "Taiki" | "Mia";
 
 export function validFields(fields: unknown): fields is Field[] {
-  return Array.isArray(fields) && fields.length <= 60 && fields.every(f =>
+  return Array.isArray(fields) && fields.length <= 66 && fields.every(f =>
     f && typeof f.label === "string" && f.label.trim() && f.label.length <= 64 &&
     typeof f.value === "string" && f.value.trim() && f.value.length <= 400 &&
     typeof f.shared === "boolean" && Object.keys(f).length === 3);
