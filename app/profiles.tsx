@@ -3,13 +3,16 @@
 import { useEffect, useState } from "react";
 import { Eye, EyeOff, Plus, X } from "lucide-react";
 import type { Field, Owner } from "@/lib/profile";
+import Dropdown from "./dropdown";
 import styles from "./profiles.module.css";
+
+type DraftField = Field & { custom?: boolean };
 
 type Profile = { owner: Owner; partner: Owner; fields: Field[]; shared: Field[]; version: string | null };
 
 export default function Profiles() {
   const [data, setData] = useState<Profile>();
-  const [draft, setDraft] = useState<Field[]>();
+  const [draft, setDraft] = useState<DraftField[]>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("Loading profiles…");
   const [shown, setShown] = useState(false);
@@ -29,19 +32,28 @@ export default function Profiles() {
 
   if (!data) return <p role="status">{message}</p>;
   const fields = mine ? data.fields : data.shared;
+  const names = new Map<string, string>();
+  for (const { label } of [...data.fields, ...data.shared]) {
+    const key = label.trim().toLowerCase();
+    if (!names.has(key)) names.set(key, label.trim());
+  }
+  const choices = Array.from(names, ([key, label]) => ({ value: "name:" + key, label }));
+  choices.push({ value: "custom", label: "Custom field…" });
   const blank = { label: "", value: "", shared: data.owner === "Taiki" };
 
   async function save() {
     if (!draft || !data) return;
+    const saved = draft.map(({ label, value, shared }) => ({ label: label.trim(), value, shared }));
+    if (saved.some(field => !field.label)) return setMessage("Enter a field name.");
     setBusy(true);
     try {
       const response = await fetch("/api/profile", {
         method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fields: draft, version: data.version }),
+        body: JSON.stringify({ fields: saved, version: data.version }),
       });
       if (response.status === 409) return setMessage("Your profile changed elsewhere. Reopen Travelers before editing.");
       if (!response.ok) throw new Error();
-      setData({ ...data, fields: draft, version: (await response.json()).version });
+      setData({ ...data, fields: saved, version: (await response.json()).version });
       setDraft(undefined);
       setShown(false);
       setMessage("Profile saved.");
@@ -65,10 +77,19 @@ export default function Profiles() {
     {draft ? <form onSubmit={event => { event.preventDefault(); void save(); }} autoComplete="off">
       <fieldset disabled={busy}>
         {draft.map((field, i) => {
-          const change = (patch: Partial<Field>) => setDraft(draft.map((f,j) => i === j ? {...f,...patch} : f));
+          const change = (patch: Partial<DraftField>) => setDraft(draft.map((f,j) => i === j ? {...f,...patch} : f));
           return <div key={i} className={styles.entry}>
-            <input required maxLength={64} aria-label={"Field name " + (i+1)} placeholder="Field name" value={field.label}
-              onChange={e => change({label:e.target.value})}/>
+            <div className={styles.name}>
+              {names.size > 0 && <Dropdown label={"Field name " + (i+1)} options={choices}
+                placeholder="Choose a field" disabled={busy} required
+                value={field.custom ? "custom" : field.label ? "name:" + field.label.trim().toLowerCase() : ""}
+                onValueChange={key => change(key === "custom"
+                  ? { custom: true }
+                  : { custom: false, label: names.get(key.slice(5)) ?? "" })} />}
+              {(field.custom || !names.size) && <input required maxLength={64}
+                aria-label={"Custom field name " + (i+1)} placeholder="Field name" value={field.label}
+                onChange={e => change({label:e.target.value})}/>}
+            </div>
             <button type="button" aria-label={"Remove " + (field.label || "field")} onClick={() => setDraft(draft.filter((_,j) => i !== j))}><X size={16}/></button>
             <input required maxLength={400} aria-label={field.label || "Value"} placeholder="Value" type={shown ? "text" : "password"}
               autoComplete="new-password" value={field.value} onChange={e => change({value:e.target.value})}/>
