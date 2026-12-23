@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, jwtVerify, SignJWT } from "jose";
 
 const googleKeys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
-const allowed = new Set(["mimiumesurf@gmail.com", "taikiy49@gmail.com"]);
+const allowed = new Set(["mimiumesurf@gmail.com", "taikiy49@gmail.com", "taiemammy@gmail.com"]);
 export const lifetime = 90 * 24 * 3600;
 
 export function approvedEmail(email: unknown, verified: unknown) {
