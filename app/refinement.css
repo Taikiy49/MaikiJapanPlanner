@@ -394,10 +394,10 @@ html { scrollbar-color: #a2bbd0 #f4f7fb; scrollbar-width: thin; }
 @media screen and (min-width: 901px) {
   .shell { --sidebar-width: var(--sidebar-expanded-width); }
   .shell.sidebar-closed { --sidebar-width: var(--sidebar-collapsed-width); }
-  .shell > aside { width: var(--sidebar-preview-width, var(--sidebar-width)); padding-inline: 12px; overflow: hidden; }
+  .shell > aside { width: var(--sidebar-preview-width, var(--sidebar-width)); padding-inline: 8px; overflow: hidden; }
   .shell .workspace { margin-left: var(--sidebar-width); }
-  .shell aside nav button { width: 100%; gap: 8px; min-height: 42px; padding: 6px 8px; border-radius: 8px; transform: none; }
-  .shell aside nav button > span:first-child { flex: 0 0 30px; }
+  .shell aside nav button { width: 100%; gap: 6px; padding: 4px 8px; border-radius: 8px; transform: none; }
+  .shell aside nav button > span:first-child { flex: 0 0 24px; }
   .shell aside .brand { padding-left: 8px; gap: 8px; }
   .shell.sidebar-closed aside:not([data-sidebar-dragging]) nav button { justify-content: center; padding-inline: 0; }
   .shell.sidebar-closed aside:not([data-sidebar-dragging]) .brand { justify-content: center; padding-inline: 0; }
@@ -407,7 +407,7 @@ html { scrollbar-color: #a2bbd0 #f4f7fb; scrollbar-width: thin; }
     display: block;
     position: absolute;
     inset: 0 0 0 auto;
-    width: 14px;
+    width: 8px;
     padding: 0;
     border: 0;
     background: transparent;
@@ -416,7 +416,7 @@ html { scrollbar-color: #a2bbd0 #f4f7fb; scrollbar-width: thin; }
     user-select: none;
   }
   .shell aside[data-sidebar-dragging] { user-select: none; }
-  .shell aside[data-sidebar-dragging] nav { min-width: calc(var(--sidebar-expanded-width) - 24px); }
+  .shell aside[data-sidebar-dragging] nav { min-width: calc(var(--sidebar-expanded-width) - 16px); }
   .shell .sidebar-edge::after {
     content: "";
     position: absolute;

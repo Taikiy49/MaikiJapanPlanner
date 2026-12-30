@@ -116,15 +116,16 @@
   .shell aside .brand { padding-bottom: 12px; }
   .shell aside .brand b { font-size: 16px; }
   .shell aside .brand > i { color: var(--app-accent); }
-  .shell aside nav { gap: 4px; }
+  .shell aside nav { gap: 2px; }
   .shell aside:not([data-sidebar-dragging]) nav { overflow-y: auto; }
 
   .shell aside nav button {
-    min-height: 40px;
+    min-height: 34px;
     border: 1px solid transparent;
     color: var(--app-muted);
     font-size: 13px;
   }
+  .shell aside nav button:focus-visible { outline-offset: -2px; }
 
   .shell aside nav button:hover {
     background: var(--app-surface-raised);

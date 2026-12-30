@@ -16,7 +16,7 @@ import {
   Sparkles, Tickets, TrainFront, Trash2, Undo2, Users, Utensils, WalletCards, WandSparkles, X,
 } from "lucide-react";
 
-const sidebarWidths = { expanded: 12, collapsed: 4 };
+const sidebarWidths = { expanded: 10.5, collapsed: 3.5 };
 
 type Person = { account?: string; id: number; name: string; color: string };
 type Expense = {
