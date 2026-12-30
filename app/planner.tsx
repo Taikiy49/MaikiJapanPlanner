@@ -12,7 +12,7 @@ import { itineraryDates, zonedDateKey } from "@/lib/itinerary";
 import { BudgetData, emptyBudget } from "@/lib/budget";
 import {
   AlertTriangle, ArrowLeft, ArrowRight, BadgeDollarSign, CalendarDays, ChevronDown, Columns3, List, CirclePlus, Compass, ExternalLink, Hotel as HotelIcon,
-  Car, Check, NotebookPen, PanelLeft, ClipboardList, DollarSign, Download, LogOut, Luggage, Pencil, Plane, Printer, Redo2, Search, ShoppingBag,
+  Car, Check, NotebookPen, PanelLeft, ClipboardList, DollarSign, Download, Luggage, Pencil, Plane, Printer, Redo2, Search, ShoppingBag,
   Sparkles, Tickets, TrainFront, Trash2, Undo2, Users, Utensils, WalletCards, WandSparkles, X,
 } from "lucide-react";
 
@@ -68,7 +68,6 @@ type EditTarget =
   | { type: "expense"; item: Expense }
   | { type: "packing"; item: PackingItem }
   | { type: "link"; item: TripLink };
-type ConfirmAction = { type: "trip" };
 type CalendarView = "month" | "week" | "agenda";
 type SharedPlannerState = {
   tripName: string;
@@ -371,8 +370,7 @@ export default function Home() {
     [trips, setTrips] = useState<TripRecord[]>([]),
     [activeTripId, setActiveTripId] = useState(""),
     [historyStatus, setHistoryStatus] = useState({ undo: false, redo: false }),
-    [editing, setEditing] = useState<EditTarget | null>(null),
-    [confirming, setConfirming] = useState<ConfirmAction | null>(null);
+    [editing, setEditing] = useState<EditTarget | null>(null);
   const sidebarRef = useRef<HTMLElement>(null);
   const mobileMenu = useRef<HTMLDialogElement>(null);
   const sidebarDrag = useSidebarEdgeDrag({
@@ -384,7 +382,7 @@ export default function Home() {
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       return { expandedWidth: sidebarWidths.expanded * rem, collapsedWidth: sidebarWidths.collapsed * rem };
     },
-    enabled: !modal && !confirming,
+    enabled: !modal,
   });
 
   useEffect(() => {
@@ -937,25 +935,6 @@ export default function Home() {
     setTab("Overview");
     setToast(`${name} is ready to plan`);
   }
-  function removeCurrentTrip() {
-    if (trips.length <= 1) {
-      setToast("Keep at least one trip in your planner");
-      return;
-    }
-    const remaining = trips.filter((trip) => trip.id !== activeTripId);
-    setTrips(remaining);
-    setActiveTripId(remaining[0].id);
-    applySharedState(remaining[0]);
-    setTab("Overview");
-    setToast("Trip deleted");
-  }
-  function requestRemoveCurrentTrip() {
-    if (trips.length <= 1) {
-      setToast("Keep at least one trip in your planner");
-      return;
-    }
-    setConfirming({ type: "trip" });
-  }
   async function askAssistant(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const question = aiQuestion.trim();
@@ -1082,7 +1061,6 @@ export default function Home() {
           </div>
           <div className="trip-switcher-actions">
             <div className="avatar-row">{people.slice(0, 5).map((p) => <Avatar key={p.id} p={p} />)}</div>
-            {trips.length > 1 && <button className="delete-trip" onClick={requestRemoveCurrentTrip}>Delete trip</button>}
           </div>
         </section>
         {sidebarSettings("desktop-zones", () => setModal("person"))}
@@ -1116,7 +1094,7 @@ export default function Home() {
                     </button>
                   </div>;
                 })}
-                <div className="trip-menu-actions"><button onClick={() => setModal("trip")}><CirclePlus size={17}/> Create trip</button>{trips.length > 1 && <button className="delete-trip" onClick={requestRemoveCurrentTrip}><Trash2 size={17}/> Delete current trip</button>}<form method="post" action="/api/auth/logout"><button type="submit"><LogOut size={17}/> Sign out</button></form></div>
+                <div className="trip-menu-actions"><button onClick={() => setModal("trip")}><CirclePlus size={17}/> Create trip</button></div>
               </div>
             </details>
           </div>}
@@ -1849,25 +1827,7 @@ export default function Home() {
           </div>
         </div>
       )}
-      {confirming && (
-        <div className="backdrop confirm-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setConfirming(null); }} onKeyDown={(event) => { if (event.key === "Escape") setConfirming(null); }}>
-          <section className="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-description">
-            <button className="confirm-close" aria-label="Never mind and close" onClick={() => setConfirming(null)}><X size={18} /></button>
-            <i className="confirm-warning"><AlertTriangle size={24} /></i>
-            <small>PLEASE DOUBLE-CHECK</small>
-            <h2 id="confirm-title">Delete “{tripName}”?</h2>
-            <p id="confirm-description">This removes the entire trip and everything saved inside it from the shared planner.</p>
-            <div className="confirm-impact">
-              <span><b>{plans.length + reservations.length}</b> itinerary items</span><span><b>{expenses.length}</b> expenses</span><span><b>{people.length}</b> travelers</span><span><b>{packing.length}</b> packing items</span>
-            </div>
-            <div className="confirm-actions">
-              <button className="cancel" autoFocus onClick={() => setConfirming(null)}>Never mind</button>
-              <button className="danger" onClick={() => { removeCurrentTrip(); setConfirming(null); }}><Trash2 size={17} /> Delete trip</button>
-            </div>
-          </section>
-        </div>
-      )}
-      {!modal && !confirming && (
+      {!modal && (
         <button className="ai-fab" onClick={() => setModal("assistant")}>
           <i><WandSparkles size={16} /></i><span>Ask Miaki</span>
         </button>
