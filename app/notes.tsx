@@ -82,7 +82,7 @@ export default function Notes({ tripId, value, onChange, syncStatus }: {
           {sharedUnavailable ? "Not synced" : saved ? "Saved" : syncStatus}
         </span>
         <button type="button" ref={action} onClick={() => editing ? finish() : edit()}>
-          {editing ? <><Check size={16}/>Done</> : <><Plus size={16}/>Add note</>}
+          {editing ? <><Check size={18} strokeWidth={2.75} style={{ color: "inherit" }} aria-hidden="true"/>Done</> : <><Plus size={16}/>Add note</>}
         </button>
       </header>
       {(sharedUnavailable || localStatus.includes("unavailable")) &&
