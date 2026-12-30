@@ -1620,8 +1620,8 @@ export default function Home() {
                       {owner.person ? <Avatar p={owner.person} /> : <i className="unassigned-avatar">?</i>}
                       <div><h3>{owner.name}</h3><span>{completed} of {items.length} packed</span></div>
                       <strong>{items.length ? Math.round((completed / items.length) * 100) : 0}%</strong>
+                      <Progress n={items.length ? (completed / items.length) * 100 : 0} />
                     </header>
-                    <Progress n={items.length ? (completed / items.length) * 100 : 0} />
                     <div className="pack-list">
                       {items.length ? items.map((item) => (
                         <label className={packed.includes(item.id) ? "packed" : ""} key={item.id}>

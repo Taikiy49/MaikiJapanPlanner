@@ -183,7 +183,6 @@
   .shell .traveler-pack-card .progress { height: 5px; background: var(--app-input); }
   .shell .packing-overview .pack-status .progress i,
   .shell .traveler-pack-card .progress i { background: var(--app-accent); }
-  .shell .traveler-pack-card > .progress { margin-bottom: 10px; }
   .shell .traveler-pack-card header > strong { color: var(--app-accent); }
   .shell .unassigned-avatar { color: var(--app-muted); background: var(--app-selected); }
   .shell .traveler-pack-card .pack-list { gap: 0; }
@@ -447,8 +446,8 @@
 
   .dashboard-booking-group:nth-child(even) { background-color: rgb(255 255 255 / 1.5%); }
 
-  .dashboard-panel[aria-labelledby="dashboard-schedule-heading"] > .dashboard-panel-header {
-    background-color: var(--app-input);
+  .dashboard-panel > .dashboard-panel-header {
+    background-color: var(--app-surface-raised);
     border-start-start-radius: inherit;
     border-start-end-radius: inherit;
   }
@@ -489,9 +488,17 @@
   .shell .links-card > div {
     padding-inline: var(--panel-padding);
   }
-  .shell .traveler-pack-card > .progress {
-    margin-inline: var(--panel-padding);
-    width: auto;
+  .shell .card.traveler-pack-card { padding-top: 0; }
+  .shell .traveler-pack-card > header {
+    flex-wrap: wrap;
+    padding-block: var(--panel-padding);
+    margin: 0;
+    background: var(--app-surface-raised);
+    border-bottom: 1px solid var(--app-border);
+  }
+  .shell .traveler-pack-card > header > .progress {
+    flex: 0 0 100%;
+    margin: 0;
   }
   .shell .links-card > div:not(.title),
   .shell .traveler-pack-card .pack-list > label {
@@ -641,7 +648,7 @@
   .shell .payer-lists h2 {
     padding-block: var(--panel-padding);
     color: var(--app-accent);
-    background: var(--app-bg);
+    background: var(--app-surface-raised);
   }
   .shell .payer-lists h2 strong { color: inherit; }
 }
