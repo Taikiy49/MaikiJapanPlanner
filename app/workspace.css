@@ -371,9 +371,7 @@
   .shell .sidebar-settings .soft { justify-content: flex-start; gap: 8px; padding: 6px 8px; }
   .shell.sidebar-closed aside .sidebar-settings .soft { justify-content: center; padding-inline: 0; }
   .shell.sidebar-closed aside .sidebar-settings .soft span { display: none; }
-  .shell.sidebar-closed aside .timezone-picker { padding-inline: 0; text-align: center; }
-  .shell.sidebar-closed aside .timezone-picker > span { font-size: 10px; }
-  .shell.sidebar-closed aside .timezone-picker .zone-trigger { font-size: 10px; }
+  .shell.sidebar-closed #planner-sidebar .timezone-picker { display: none; }
   .shell .mobile-navigation[open] { display: flex; flex-direction: column; }
   .shell .mobile-navigation .sidebar-settings { padding-top: 12px; }
   .shell .mobile-navigation .sidebar-settings :is(select, button) { min-height: 44px; font-size: 16px; }
