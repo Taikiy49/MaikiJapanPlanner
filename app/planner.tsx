@@ -1539,11 +1539,7 @@ export default function Home() {
         )}
         {tab === "Packing" && (
           <div className={`page ${packUI.page}`}>
-            <header className={packUI.toolbar}>
-              <div>
-                <h2>Packing list</h2>
-                <span aria-live="polite">{packed.length} of {packing.length} packed</span>
-              </div>
+            <div className={packUI.toolbar}>
               <div className={packUI.filters} role="group" aria-label="Filter packing list">
                 {["All", "To pack", "Packed"].map(filter => (
                   <button key={filter} aria-pressed={packFilter === filter} onClick={() => setPackFilter(filter)}>
@@ -1551,8 +1547,8 @@ export default function Home() {
                   </button>
                 ))}
               </div>
-              {!!people.length && <button className={packUI.add} onClick={() => setModal("packing")}><Plus size={18} /> Add item</button>}
-            </header>
+              {!!people.length && <button className={packUI.add} aria-label="Add item" onClick={() => setModal("packing")}><Plus size={18} aria-hidden="true" /><span>Add item</span></button>}
+            </div>
             {searchText && <div className="result-line"><span>Filtered packing list</span><button onClick={closeSearch}>Clear search</button></div>}
             <section className={packUI.grid}>
               {!people.length && <section className="card packing-no-travelers"><Users size={28} /><h3>Add travelers first</h3><p>Each packing item belongs to someone on this trip.</p><button className="soft" onClick={() => setModal("person")}>Add a traveler</button></section>}
@@ -1566,7 +1562,7 @@ export default function Home() {
                   <section className={packUI.list} key={owner.id}>
                     <header>
                       {owner.person ? <Avatar p={owner.person} /> : <Users size={24} />}
-                      <div><h3>{owner.name}</h3><span>{completed} of {items.length} packed</span></div>
+                      <div><h2>{owner.name}</h2><span aria-live="polite">{completed} of {items.length} packed</span></div>
                       <strong>{percent}%</strong>
                       <progress aria-label={owner.name + " packing progress"} value={completed} max={items.length || 1} />
                     </header>
