@@ -653,3 +653,15 @@
   .shell .dashboard-entry-today .dashboard-date,
   .shell .unified-day.today .agenda-time b { color: var(--app-accent); }
 }
+
+@media screen {
+  .shell .payer-lists .card.expenses { padding-top: 0; }
+  .shell .payer-lists h2[data-payer="mia"] { --payer-color: var(--trip-lavender); }
+  .shell .payer-lists h2[data-payer="taiki"] { --payer-color: var(--trip-sky); }
+  .shell .payer-lists h2[data-payer] {
+    padding-block: var(--panel-padding);
+    color: var(--payer-color, var(--app-text));
+    background: color-mix(in srgb, var(--payer-color, transparent) 8%, transparent);
+  }
+  .shell .payer-lists h2[data-payer] strong { color: var(--payer-color, var(--app-accent)); }
+}
