@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Check, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import type { Field, Owner } from "@/lib/profile";
 import { isBasic, travelerRows, validBirthday, fixedCount, months, loyalty, profileSummary } from "@/lib/profile-basics";
 import Dropdown from "./dropdown";
@@ -10,6 +10,33 @@ import styles from "./profiles.module.css";
 type DraftField = Field & { custom?: boolean };
 
 type Profile = { owner: Owner; partner: Owner; fields: Field[]; shared: Field[]; version: string | null };
+
+function ProfileValue({ label, value }: { label: string; value: string }) {
+  const [status, setStatus] = useState("");
+  useEffect(() => {
+    if (!status) return;
+    const timer = window.setTimeout(() => setStatus(""), 1800);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setStatus("Copied");
+    } catch {
+      setStatus("Select the text to copy manually.");
+    }
+  }
+
+  return <dd>
+    <span>{value || "—"}</span>
+    {value && <button type="button" className={styles.copy} onClick={copy}
+      aria-label={`Copy ${label}`} title={`Copy ${label}`}>
+      {status === "Copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+    </button>}
+    <span role="status" className={status === "Copied" ? "sr-only" : styles.copyError}>{status}</span>
+  </dd>;
+}
 
 export default function Profiles({ onFirstName }: { onFirstName: (owner: Owner, name: string) => void }) {
   const [data, setData] = useState<Profile>();
@@ -136,9 +163,9 @@ export default function Profiles({ onFirstName }: { onFirstName: (owner: Owner, 
         </div>
       </fieldset>
     </form> : <>
-      <dl className={styles.details}>
+      <dl key={selected} className={styles.details}>
         {profileSummary(fields, selected).map((field,i) => <div className={styles.row} key={i}>
-          <dt>{field.label}</dt><dd>{field.value || "—"}</dd>
+          <dt>{field.label}</dt><ProfileValue label={field.label} value={field.value} />
         </div>)}
       </dl>
       {mine && <button type="button" className="soft" onClick={() => { setDraft(fields); setMessage(""); }}>

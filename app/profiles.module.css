@@ -45,3 +45,24 @@
   .profiles .part { font-size: 12px; }
   .profiles fieldset input { padding-inline: 6px; }
 }
+
+.row { padding-block: 5px; min-height: 46px; }
+.row dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34px;
+  align-items: center;
+  column-gap: 5px;
+}
+.profiles .copy {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--app-accent);
+}
+.copy:hover, .copy:focus-visible { background: var(--app-selected); }
+.copyError { grid-column: 1 / -1; color: var(--app-danger); font-size: 12px; }
