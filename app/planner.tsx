@@ -1893,6 +1893,9 @@ export default function Home() {
               <Icon size={20} aria-hidden="true" />{name}
             </button>;
           })}
+          <button type="button" className="ask-mobile" onClick={() => { mobileMenu.current?.close(); setModal("assistant"); }}>
+            <WandSparkles size={20} aria-hidden="true" />Ask Miaki
+          </button>
         </nav>
         {sidebarSettings("mobile-zones", () => { mobileMenu.current?.close(); setModal("person"); })}
       </dialog>
