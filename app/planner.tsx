@@ -1,4 +1,5 @@
 "use client";
+import AuditLog, { type AuditEntry } from "./audit-log";
 import Profiles from "./profiles";
 import Dropdown from "./dropdown";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -61,7 +62,6 @@ type Decision = {
 };
 type TripLink = { id: number; label: string; url: string };
 type PackingItem = { id: string; text: string; ownerId: number };
-type AuditEntry = { id: string; at: number; category: "Itinerary" | "Expense" | "Traveler" | "Packing" | "Trip"; action: string; detail: string; actor: string };
 type EditTarget =
   | { type: "plan"; item: Plan }
   | { type: "reservation"; item: Reservation }
@@ -664,14 +664,9 @@ export default function Home() {
         {},
       ),
     ),
-    nav = ["Overview", "Itinerary", "Expenses", "Packing", "Notes", "Audit Log", "Mia Budget"];
-  const [auditFilter, setAuditFilter] = useState({ trip: "", category: "All" });
-  const auditTab = ({ category }: AuditEntry) =>
-    category === "Expense" ? "Expenses" : category === "Traveler" ? "Travelers" : category;
-  const auditCategories = Array.from(new Set(auditLog.map(auditTab))).sort();
-  const activeCategory = auditFilter.trip === activeTripId && auditCategories.some(c => c === auditFilter.category)
-    ? auditFilter.category : "All";
-  const visibleAudit = activeCategory === "All" ? auditLog : auditLog.filter(entry => auditTab(entry) === activeCategory);
+    nav = ["Overview", "Itinerary", "Expenses", "Packing", "Notes", "Mia Budget", "Audit Log"];
+  const [auditSearch, setAuditSearch] = useState({ trip: "", text: "" });
+  const auditQuery = auditSearch.trip === activeTripId ? auditSearch.text : "";
   const todayKey = now ? zonedDateKey(now, timezone) : "";
   const searchText = query.trim().toLowerCase();
   const visiblePlans = searchText ? plans.filter((item) => `${item.title} ${item.place} ${item.notes || ""} ${item.type} ${item.date} ${item.time}`.toLowerCase().includes(searchText)) : plans;
@@ -997,7 +992,7 @@ export default function Home() {
     URL.revokeObjectURL(url);
     setToast("Trip backup downloaded");
   }
-  const navIcons = [Compass, CalendarDays, BadgeDollarSign, Luggage, NotebookPen, ClipboardList, WalletCards];
+  const navIcons = [Compass, CalendarDays, BadgeDollarSign, Luggage, NotebookPen, WalletCards, ClipboardList];
 
   const sidebarSettings = (menuId: string, openTravelers: () => void) => (
     <div className="sidebar-settings">
@@ -1114,10 +1109,15 @@ export default function Home() {
           <label className="search">
             <Search size={18} />
             <input
-              aria-label="Search itinerary and bookings"
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); if (e.target.value.trim()) setTab("Itinerary"); }}
-              placeholder="Search plans and places..."
+              type="search"
+              aria-label={tab === "Audit Log" ? "Search audit log" : "Search itinerary and bookings"}
+              value={tab === "Audit Log" ? auditQuery : query}
+              onChange={(e) => {
+                if (tab === "Audit Log") return setAuditSearch({trip: activeTripId, text: e.target.value});
+                setQuery(e.target.value);
+                if (e.target.value.trim()) setTab("Itinerary");
+              }}
+              placeholder={tab === "Audit Log" ? "Search changes, people, or dates…" : "Search plans and places..."}
             />
           </label>
           {(/unavailable|failed|error|not saved|offline/i.test(syncStatus)) && <span className="sync-state" role="status" title={syncStatus}>{syncStatus}</span>}
@@ -1625,31 +1625,8 @@ export default function Home() {
             </section>
           </div>
         )}
-        {tab === "Audit Log" && (
-          <div className="page audit-page">
-            <section className="card audit-card">
-              <div className="audit-head"><h2>Audit log</h2><span>Newest first</span></div>
-              <div className="audit-filters" role="group" aria-label="Filter activity by category">
-                {["All", ...auditCategories].map(category => (
-                  <button key={category} type="button" aria-pressed={activeCategory === category}
-                    onClick={() => setAuditFilter({ trip: activeTripId, category })}>
-                    {category}
-                    <span>{category === "All" ? auditLog.length : auditLog.filter(entry => auditTab(entry) === category).length}</span>
-                  </button>
-                ))}
-              </div>
-              {visibleAudit.length ? <div className="audit-list">{visibleAudit.map((entry) => {
-                const isToday = zonedDateKey(new Date(entry.at), timezone) === todayKey;
-                return (
-                <article className="audit-entry" data-today={isToday} key={entry.id}>
-                  <i className={`audit-icon ${auditTab(entry).toLowerCase()}`}><ClipboardList size={16} /></i>
-                  <div><span><em>{auditTab(entry)}</em><strong>{entry.action}</strong></span><h3>{entry.detail}</h3><p>{entry.actor}</p></div>
-                  <time dateTime={new Date(entry.at).toISOString()}>{isToday && <span className="today-label">Today · </span>}{new Intl.DateTimeFormat("en-US", { timeZone: timezone, month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }).format(entry.at)}</time>
-                </article>
-              ); })}</div> : <div className="audit-empty"><ClipboardList size={28} /><h3>No recorded changes yet</h3><p>New itinerary, expense, traveler, and packing changes will appear here automatically.</p></div>}
-            </section>
-          </div>
-        )}
+        {tab === "Audit Log" && <AuditLog key={activeTripId} entries={auditLog} today={todayKey} timezone={timezone}
+          query={auditQuery} clearSearch={() => setAuditSearch({trip: activeTripId, text: ""})} />}
         {tab === "Notes" && <Notes key={activeTripId} tripId={activeTripId} value={tripNotes} onChange={setTripNotes} syncStatus={syncStatus} />}
         {tab === "Mia Budget" && <Budget value={budget} onChange={setBudget} />}
       </section>
