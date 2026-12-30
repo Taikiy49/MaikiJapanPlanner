@@ -45,7 +45,7 @@
   }
 
   .shell .page {
-    max-width: 1720px;
+    max-width: none;
     padding: 16px clamp(14px, 2vw, 28px) 64px;
     animation: none;
   }
@@ -162,7 +162,7 @@
     color: var(--app-muted);
   }
 
-  .shell .workspace > header .search { flex: 1 1 260px; max-width: 420px; }
+  .shell .workspace > header .search { flex: 1 1 260px; max-width: none; }
   .shell .workspace > header .search input { background: transparent; color: var(--app-text); }
   .shell .workspace > header .search:focus-within { border-color: var(--app-accent); }
   .shell .workspace > header .search input:focus-visible { outline: none; }
