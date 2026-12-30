@@ -673,10 +673,6 @@
   .shell > aside {
     background: linear-gradient(#2c2c46 35%, #403e60);
   }
-  .shell .workspace > header {
-    background: url('/clouds.svg') right 13% bottom / 296px auto no-repeat,
-      linear-gradient(105deg, #343550 35%, #625880 80%, #454463);
-  }
   .shell aside .brand > i { color: #ffceb5; }
   .shell aside .brand b { font-size: 19px; letter-spacing: -.04em; }
   .shell :is(.dashboard-shortcut, .dashboard-packing, .dashboard-panel, .card, .unified-day) {
@@ -692,9 +688,6 @@
 }
 
 @media screen and (max-width: 760px) {
-  .shell .workspace > header {
-    background: linear-gradient(105deg, #343550, #625880);
-  }
   .shell .workspace {
     background-position: center, 85% bottom, center;
     background-size: auto, 620px auto, auto;
