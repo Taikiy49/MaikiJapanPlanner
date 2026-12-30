@@ -13,7 +13,7 @@ import { BudgetData, emptyBudget } from "@/lib/budget";
 import {
   AlertTriangle, ArrowLeft, ArrowRight, BadgeDollarSign, CalendarDays, ChevronDown, Columns3, List, CirclePlus, Compass, ExternalLink, Hotel as HotelIcon,
   Car, Check, NotebookPen, PanelLeft, ClipboardList, DollarSign, Download, Luggage, Pencil, Plane, Printer, Redo2, Search, ShoppingBag,
-  Sparkles, Tickets, TrainFront, Trash2, Undo2, Users, Utensils, WalletCards, WandSparkles, X,
+  Sparkles, Tickets, TrainFront, Trash2, Undo2, Users, Utensils, WalletCards, X,
 } from "lucide-react";
 
 const sidebarWidths = { expanded: 10.5, collapsed: 3.5 };
@@ -351,11 +351,8 @@ export default function Home() {
     [auditLog, setAuditLog] = useState<AuditEntry[]>([]),
     [budget, setBudget] = useState<BudgetData>(emptyBudget),
     [query, setQuery] = useState(""),
-    [modal, setModal] = useState<"plan" | "expense" | "person" | "reservation" | "assistant" | "link" | "packing" | "trip" | "rename-trip" | null>(null),
+    [modal, setModal] = useState<"plan" | "expense" | "person" | "reservation" | "link" | "packing" | "trip" | "rename-trip" | null>(null),
     [toast, setToast] = useState(""),
-    [aiQuestion, setAiQuestion] = useState(""),
-    [aiAnswer, setAiAnswer] = useState(""),
-    [aiBusy, setAiBusy] = useState(false),
     [timezone, setTimezone] = useState("Pacific/Honolulu"),
     [now, setNow] = useState<Date | null>(null),
     [ready, setReady] = useState(false),
@@ -759,7 +756,6 @@ export default function Home() {
         person: ["", "Travelers", ""],
         expense: editing?.type === "expense" ? ["UPDATE THE PURCHASE", "Edit expense", "Adjust the amount, payer, or split."] : ["SPLIT IT FAIRLY", "Add an expense", "Choose who paid and who shared it."],
         reservation: ["KEEP IT TOGETHER", "Add a reservation", "Save the details the group will need later."],
-        assistant: ["SMART TRIP CHECK", "Ask Miaki", "Get a trip-aware review of plans, bookings, and loose ends."],
         link: editing?.type === "link" ? ["KEEP IT CURRENT", "Edit useful link", "Update its label or destination."] : ["SAVE FOR LATER", "Add a useful link", "Keep tickets, maps, menus, and documents easy to find."],
         packing: editing?.type === "packing" ? ["UPDATE THE LIST", "Edit packing item", "Change the item or who is bringing it."] : ["PACK WITH PURPOSE", "Add a packing item", "One less thing to forget before you leave."],
         "rename-trip": ["", "Rename trip", ""],
@@ -934,34 +930,6 @@ export default function Home() {
     setModal(null);
     setTab("Overview");
     setToast(`${name} is ready to plan`);
-  }
-  async function askAssistant(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const question = aiQuestion.trim();
-    if (!question || aiBusy) return;
-    setAiBusy(true);
-    setAiAnswer("");
-    try {
-      const response = await fetch("/api/assistant", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          question,
-          context: { tripName, timezone, today: todayKey, people: people.map((p) => p.name), plans, reservations: reservations.map(r => ({ ...r, confirmation: r.confirmation?.trim() ? "Recorded" : "" })), expenses,
-            packing: { total: packing.length, packed: packed.length, remaining: packing.filter(item => !packed.includes(item.id)).map(item => item.text) } },
-        }),
-      });
-      if (response.status === 401 || response.status === 403) {
-        setAiAnswer("Refresh Miaki and sign in again to ask a question.");
-        return;
-      }
-      const data = await response.json();
-      setAiAnswer(data.text || data.error || "No answer received. Please try again.");
-    } catch {
-      setAiAnswer("Couldn’t reach Miaki. Check your connection and try again.");
-    } finally {
-      setAiBusy(false);
-    }
   }
   function downloadTripBackup() {
     const backup = { version: 1, exportedAt: new Date().toISOString(), tripName, timezone, people, plans, reservations, expenses, packing, packed, decisions, tripLinks, tripNotes };
@@ -1520,7 +1488,6 @@ export default function Home() {
                   <Title over="DOCUMENTS & LINKS" title="Quick access" action={<button onClick={() => setModal("link")}><CirclePlus size={16} /> Link</button>} />
                   {tripLinks.length ? tripLinks.map((link) => <div key={link.id}><a href={link.url} target="_blank" rel="noreferrer"><i><ExternalLink size={14} /></i><span>{link.label}</span></a><button aria-label={`Remove ${link.label}`} onClick={() => setTripLinks((items) => items.filter((item) => item.id !== link.id))}>×</button></div>) : <Empty text="Save tickets, maps, menus, or shared documents." />}
                 </section>
-                <button className="ai-card" onClick={() => setModal("assistant")}><i><WandSparkles size={18} /></i><span><small>MIAKI ASSISTANT</small><b>Check my trip</b><p>Find gaps, conflicts, and things you may have forgotten.</p></span><strong>→</strong></button>
                 <section className="card travel-tools">
                   <Title over="TAKE IT WITH YOU" title="Trip tools" />
                   <button onClick={() => window.print()}><i><Printer size={17} /></i><span><b>Print trip</b><small>Create a clean paper or PDF copy</small></span></button>
@@ -1748,28 +1715,6 @@ export default function Home() {
                 </label>
                 <button className="primary confirm-save" disabled={!people.length}><Luggage size={17} /> {editing?.type === "packing" ? "Save changes" : "Add to their list"}</button>
               </form>
-            ) : modal === "assistant" ? (
-              <div className="assistant-panel">
-                <div className="prompt-chips">
-                  {["What am I forgetting?", "Find schedule problems", "Make today easier", "Check our bookings"].map((prompt) => <button key={prompt} onClick={() => setAiQuestion(prompt)}>{prompt}</button>)}
-                </div>
-                <form onSubmit={askAssistant}>
-                  <label>Ask about this trip<textarea
-                    value={aiQuestion}
-                    onChange={(event) => setAiQuestion(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
-                      event.preventDefault();
-                      if (!event.repeat && !aiBusy) event.currentTarget.form?.requestSubmit();
-                    }}
-                    placeholder="What should we double-check before leaving?"
-                    required
-                  /></label>
-                  <button className="primary" disabled={aiBusy}>{!aiBusy && <WandSparkles size={16} />}{aiBusy ? "Checking your trip…" : "Ask Miaki"}</button>
-                </form>
-                {aiAnswer && <div className="assistant-answer"><i><WandSparkles size={16} /></i><p>{aiAnswer}</p></div>}
-                <small className="assistant-note">Live details like hours, prices, weather, and flight status should always be verified with official providers.</small>
-              </div>
             ) : (
               <form key={editing?.type === "expense" ? editing.item.id : "new-expense"} onSubmit={addExpense}>
                 <Field
@@ -1827,11 +1772,6 @@ export default function Home() {
           </div>
         </div>
       )}
-      {!modal && (
-        <button className="ai-fab" onClick={() => setModal("assistant")}>
-          <i><WandSparkles size={16} /></i><span>Ask Miaki</span>
-        </button>
-      )}
       {toast && <div className="toast">✓ {toast}</div>}
       <nav className="mobile-nav" aria-label="Primary mobile navigation">
         {nav.slice(0, 4).map((name, index) => {
@@ -1857,9 +1797,6 @@ export default function Home() {
               <Icon size={20} aria-hidden="true" />{name}
             </button>;
           })}
-          <button type="button" className="ask-mobile" onClick={() => { mobileMenu.current?.close(); setModal("assistant"); }}>
-            <WandSparkles size={20} aria-hidden="true" />Ask Miaki
-          </button>
         </nav>
         {sidebarSettings("mobile-zones", () => { mobileMenu.current?.close(); setModal("person"); })}
       </dialog>

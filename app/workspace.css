@@ -234,20 +234,14 @@
   .shell :is(.confirm-impact b, .confirm-dialog > small) { color: var(--app-danger); }
   .shell .confirm-actions .cancel { background: var(--app-surface-raised); border-color: var(--app-control-border); color: var(--app-text); }
   .shell .confirm-actions .cancel:hover { background: var(--app-selected); }
-  .shell .assistant-panel .prompt-chips button {
-    background: var(--app-surface-raised);
-    border-color: var(--app-control-border);
-    color: var(--app-accent);
-  }
   .shell .backdrop { background: #060d19bb; backdrop-filter: blur(4px); }
-  .shell .ai-fab, .shell .toast {
+  .shell .toast {
     background: var(--app-surface-raised);
     border: 1px solid var(--app-control-border);
     border-radius: 9px;
     color: var(--app-text);
     box-shadow: 0 8px 24px #0004;
   }
-  .shell .ai-fab :is(i, svg) { color: var(--app-accent); }
 }
 
 @media screen and (min-width: 901px) {
@@ -291,7 +285,6 @@
   .shell .workspace > header :is(.search input, .timezone-picker select) { font-size: 16px; }
   .shell .page { padding: 12px 12px calc(88px + env(safe-area-inset-bottom)); }
 
-  .shell .ai-fab { bottom: calc(70px + env(safe-area-inset-bottom)); }
 
   .shell .mobile-nav, .shell .mobile-navigation {
     background: var(--app-surface);
