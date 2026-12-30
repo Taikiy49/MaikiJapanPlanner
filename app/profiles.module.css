@@ -69,21 +69,33 @@
 .profiles .actions button[type=submit] { padding: 0 12px; min-height: 40px; }
 @container (max-width: 450px) {
   .profiles .row { grid-template-columns: minmax(0,1fr); gap: 2px; padding-block: 9px; position: relative; }
-  .row dt { font-size: 12px; padding-right: 44px; }
+  .row dt { font-size: 13px; padding-right: 44px; }
   .profiles .row dd { display: block; text-align: left; padding-right: 44px; }
   .profiles .row .copy { position: absolute; right: -4px; top: calc(50% - 22px); width: 44px; height: 44px; }
   .heading { flex-wrap: wrap; }
-  .profiles .edit { min-height: 42px; padding: 0 3px; }
+  .profiles .edit { min-height: 44px; padding: 0 6px; }
   .details { padding-inline: 10px; }
-  .groups { gap: 10px; }
+  .groups { gap: 12px; }
   .profiles .airline { grid-template-columns: 1fr; gap: 4px; }
   .parts > div { min-width: 0; }
-  .entry { grid-template-columns: minmax(0,1fr) 40px; gap: 6px; }
+  .entry { grid-template-columns: minmax(0,1fr) 44px; gap: 8px; }
+  .entry button[role=combobox] > span { white-space: normal; overflow-wrap: anywhere; }
+  .profiles .entry .remove, .profiles .actions button[type=submit],
+  .profiles fieldset button[role=combobox] { min-height: 44px; }
   .remove { grid-area: 1 / 2; }
   .entry > input { grid-column: 1 / -1; }
   .profiles .actions button { font-size: 13px; min-height: 44px; }
+  .profiles .part { font-size: 13px; }
+  .profiles fieldset input { padding-inline: 9px; }
+  .profiles .basicGroup:nth-child(2) .parts { grid-template-columns: minmax(0,1.8fr) minmax(50px,.75fr) minmax(67px,1fr); }
+  .profiles .part button[role=combobox] { padding-inline: 8px; gap: 4px; }
+}
+@container (max-width: 320px) {
+  .parts { gap: 5px; }
   .profiles .part { font-size: 12px; }
-  .profiles fieldset input { padding-inline: 6px; }
+  .profiles .part input { padding-inline: 5px; }
+  .profiles .actions { gap: 8px; }
+  .profiles .actions button[type=submit] { flex: 1 0 100%; }
 }
 
 .row { padding-block: 5px; min-height: 46px; }
@@ -107,3 +119,8 @@
 }
 .copy:hover, .copy:focus-visible { background: var(--app-selected); }
 .copyError { grid-column: 1 / -1; color: var(--app-danger); font-size: 12px; }
+
+@media (pointer: coarse) {
+  .profiles .row dd { grid-template-columns: minmax(0, 1fr) 44px; }
+  .profiles .copy { width: 44px; height: 44px; }
+}

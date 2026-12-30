@@ -59,3 +59,18 @@
 .panel [role="status"]:not(:empty) {
   margin-top: 18px;
 }
+
+@media screen and (max-width: 900px) {
+  .screen {
+    background: var(--app-input);
+    color: var(--app-text);
+    padding-block: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom));
+  }
+  .panel { background: var(--app-surface); border-color: var(--app-border); padding-bottom: 30px; }
+  .sky { background: linear-gradient(#37395b, #8e79a3); }
+  .sky path:nth-last-child(3) { fill: #817aab; }
+  .sky path:nth-last-child(2) { fill: #54537b; }
+  .sky path:last-child { fill: var(--app-surface); }
+  .panel p { color: var(--app-muted); font-size: 16px; }
+  .panel h1 { font-size: 32px; }
+}

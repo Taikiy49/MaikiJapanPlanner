@@ -69,27 +69,91 @@
     .budget-page .budget-summary { grid-area: 2 / 1 / 3 / -1; }
     .budget-page .budget-summary > div { min-height: 42px; padding: 0 6px; }
   }
+  @container budget (min-width: 621px) and (max-width: 900px) {
+    .budget-page :is(.budget-labels, .commitment-row) {
+      grid-template-columns: minmax(0, 1fr) 108px 120px 84px 44px;
+      gap: 8px;
+    }
+    .budget-page .commitment-row > :is(.money-input, .icon-button) { grid-area: auto; }
+    .budget-page .commitment-row .icon-button { width: 44px; }
+    .budget-page .commitment-row > :is(input, button, label) { min-height: 44px; }
+    .budget-page .commitment-row input { font-size: 16px; }
+    .budget-page :is(.commitments-card,.budget-history) > header { background: var(--app-surface-raised); }
+  }
   @container budget (max-width: 620px) {
-    .shell .budget-page .budget-ledger { padding: 14px; gap: 12px; grid-template-columns: 1fr; }
-    .budget-page .paycheck-field { grid-template-columns: minmax(0,1fr) auto; gap: 4px; }
+    .shell .budget-page .budget-ledger {
+      padding: 6px 14px 14px;
+      gap: 10px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .budget-page .paycheck-field { grid-template-columns: minmax(0,1fr) auto; gap: 2px 6px; font-size: 14px; }
     .budget-page .paycheck-field > label:first-child { grid-area: 1 / 1; }
     .budget-page .paycheck-field .carry-toggle { grid-area: 1 / 2; }
     .budget-page .paycheck-field > div { grid-area: 2 / 1 / 3 / -1; }
-    .budget-page .remaining-number { grid-area: 3 / 1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 0; min-height: 0; border: 0; }
-    .budget-page .budget-summary { grid-template-columns: 1fr; gap: 4px; }
-    .budget-page .budget-summary > div { border: 0; padding: 0; min-height: 26px; }
-    .budget-page .budget-summary > div > span { width: 100%; display: flex; justify-content: space-between; align-items: center; }
-    .budget-page .budget-summary b { font-size: 16px; }
+    .budget-page .paycheck-field input { min-height: 44px; font-size: 20px; }
+    .budget-page .budget-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .budget-page .budget-summary > div { border: 0; padding: 0; min-height: 0; }
+    .budget-page .budget-summary > div > span { display: grid; min-width: 0; width: 100%; }
+    .budget-page .budget-summary > div:nth-child(2) { text-align: right; }
+    .budget-page .budget-summary small { font-size: 13px; }
+    .budget-page .budget-summary b { font-size: 17px; margin: 0; }
+    .budget-page .budget-summary > div:last-child {
+      grid-column: 1 / -1;
+      border-top: 1px solid var(--app-border);
+      border-radius: 0;
+      padding-top: 10px;
+    }
+    .budget-page .remaining-number,
+    .budget-page .budget-summary > div:last-child > span {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      column-gap: 8px;
+    }
+    .budget-page .remaining-number { grid-area: 3 / 1; border: 0; padding: 0; min-height: 0; }
+    .budget-page .remaining-number span { font-size: 15px; font-weight: 600; }
+    .budget-page .remaining-number b { margin: 0; font-size: 24px; }
+    .budget-page .remaining-number small { flex-basis: 100%; color: var(--app-danger); text-align: right; }
+    .budget-page :is(.commitments-card,.budget-history) > header {
+      padding: 4px 12px;
+      background: var(--app-surface-raised);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .budget-page .commitments-card > header .soft { min-height: 44px; border: 0; background: transparent; padding-inline: 6px; }
     .budget-page .budget-labels { display: none; }
-    .budget-page .commitment-row { grid-template-columns: minmax(0,1fr) minmax(103px,35%) 34px; gap: 4px 7px; padding: 10px; }
-    .budget-page .commitment-row > input { padding-inline: 7px; font-size: 16px; }
-    .budget-page .commitment-row .money-input { grid-area: 1 / 2; }
-    .budget-page .commitment-row .miaki-select { grid-area: 2 / 1; }
-    .budget-page .commitment-row .carry-toggle { grid-area: 2 / 2; min-height: 44px; }
+    /* Separate editable amounts from the secondary actions below. */
+    .budget-page .commitment-row {
+      grid-template-columns: clamp(96px, 37%, 150px) minmax(0, 1fr) clamp(54px, 18%, 90px) 44px;
+      gap: 2px 6px;
+      padding: 8px 12px;
+    }
+    .budget-page .commitment-row > :is(input, .miaki-select, .money-input, .icon-button),
+    .budget-page .carry-toggle { min-height: 44px; }
+    .shell .budget-page .commitment-row > input {
+      grid-area: 1 / 1 / 2 / 3;
+      padding-inline: 2px;
+      font-size: 16px;
+      text-overflow: ellipsis;
+    }
+    .shell .budget-page .commitment-row > input:not(:focus) { border-color: transparent; background: transparent; }
+    .budget-page .commitment-row .money-input { grid-area: 1 / 3 / 2 / -1; }
+    .budget-page .money-input input { height: 100%; font-size: 16px; font-weight: 600; }
+    .budget-page .commitment-row .miaki-select { grid-area: 2 / 1; padding-inline: 8px; }
+    .budget-page .carry-toggle { font-size: 13px; }
+    .budget-page .commitment-row .carry-toggle { grid-area: 2 / 2 / 3 / 4; justify-self: center; }
     .commitment-row .carry-toggle span:last-child { display: inline; }
-    .budget-page .commitment-row .icon-button { grid-area: 1 / 3; }
-    .budget-page .commitments-card footer label { width: 100%; justify-content: space-between; }
-    .budget-page .commitments-card footer input { flex: 1; width: 0; font-size: 16px; }
+    .budget-page .commitment-row .icon-button { grid-area: 2 / 4; width: 44px; border: 0; }
+    .budget-page .commitments-card > footer { padding: 12px; }
+    .budget-page .commitments-card > footer p { font-size: 13px; }
+    .budget-page .commitments-card footer label { width: 100%; justify-content: space-between; font-size: 14px; }
+    .budget-page .commitments-card footer input { flex: 1; width: 0; min-height: 44px; font-size: 16px; }
     .shell .budget-page .commitments-card footer button.primary { width: 100%; justify-content: center; min-height: 44px; }
+    .budget-page .budget-months { padding-inline: 8px; }
+    .budget-page .budget-month summary { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 12px; }
+    .budget-page .budget-month-heading { grid-column: 1 / -1; }
+    .budget-page .budget-month summary > span:nth-child(odd):not(:first-child) { text-align: right; }
+    .budget-page .budget-entry-list dd { flex-shrink: 1; }
   }
 }

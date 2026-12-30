@@ -49,11 +49,30 @@
 .meta span + span::before { content: "·"; margin-inline: 7px; }
 .empty { justify-content: center; padding: 30px 12px; flex-wrap: wrap; }
 @container (max-width: 570px) {
-  .log button { min-height: 42px; padding-inline: 8px; }
-  .filters { gap: 3px; }
-  .log li { grid-template-columns: 18px minmax(0,1fr); gap: 9px; align-items: start; position: relative; }
+  .top { background: var(--app-surface-raised); padding-block: 8px; }
+  .top h1 { font-size: 17px; }
+  .log button { min-height: 44px; padding-inline: 10px; }
+  .top button { background: var(--app-surface); color: var(--app-text); }
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: thin;
+    mask-image: linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent);
+    gap: 4px;
+    padding-block: 4px;
+  }
+  .filters button { flex: none; }
+  .log li {
+    grid-template-columns: 18px minmax(0,1fr) auto;
+    gap: 4px 10px;
+    align-items: start;
+    padding-block: 12px;
+  }
+  .log li > div { display: contents; }
   .log li svg { margin-top: 2px; }
-  .log time { position: absolute; top: 14px; right: 0; font-size: 12px; }
-  .log p { padding-right: 63px; }
-  .meta { font-size: 12px; }
+  .log p { margin: 0; }
+  .log time { grid-area: 1 / 3; font-size: 12px; padding-top: 2px; }
+  .meta { grid-column: 2 / -1; font-size: 13px; }
 }

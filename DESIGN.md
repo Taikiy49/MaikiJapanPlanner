@@ -76,3 +76,8 @@ Shared compact density applies across Overview, Itinerary, Expenses, Packing, No
 Both itinerary views retain every calendar date from the first through last scheduled plan or reservation, including open days with a date-specific Add action. Search filters to matching dates without changing the full trip day count.
 
 Overview starts with its compact statistics; do not repeat the trip name in a large banner. The shared trip selector identifies the current trip.
+
+## Mobile planner
+The current mobile palette and the live variables in app/workspace.css supersede the original blue and white examples above. Use the twilight canvas (#27283f), plum panels (#303149), raised headers (#3c3d59), light ink (#fff9fd) and lavender actions (#c6c3ff). Keep the existing Miaki plane, cloud artwork and category accents. Use the same raised surface across sections, with plain rows and fine dividers.
+
+Through 900px the sticky header shows the trip picker, on-demand search, and a quick add action for the overview and itinerary. Let the other pages use their own creation actions. Use a fixed five-button tab bar with a More sheet for Notes, Mia Budget, Audit Log, history controls, travelers, and time zone. Respect safe areas, 44px tap targets, 16px input text and reduced motion. The overview groups dates, travelers and shortcuts into a single summary. Prioritize today's plans and avoid repeating those stops in the preview. Changes live in app/mobile.css, app/mobile-details.css and the feature stylesheets.

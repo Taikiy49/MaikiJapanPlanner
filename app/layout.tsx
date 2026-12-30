@@ -1,8 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./refinement.css";
 import "./workspace.css";
 import "./detail-theme.css";
+import "./mobile.css";
+import "./mobile-details.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#27283f",
+};
 
 export const metadata: Metadata = {
   title: "Miaki",

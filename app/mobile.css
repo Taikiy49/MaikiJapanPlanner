@@ -1,0 +1,336 @@
+/* The same trip picker, search input and overview links serve both layouts. */
+.shell .workspace > header > .phone-search,
+.phone-budget-title, .phone-plane, .phone-plus,
+.trip-skyline, .shortcut-value { display: none; }
+
+@media screen and (max-width: 900px) {
+  html {
+    --phone-top: calc(58px + env(safe-area-inset-top));
+    --phone-bottom: calc(66px + env(safe-area-inset-bottom));
+    --gutter: clamp(12px, 3.6vw, 20px);
+    --phone-left: max(var(--gutter), env(safe-area-inset-left));
+    --phone-right: max(var(--gutter), env(safe-area-inset-right));
+    scroll-padding-block: calc(var(--phone-top) + 10px) calc(var(--phone-bottom) + 10px);
+    -webkit-text-size-adjust: 100%;
+  }
+  html:has(.mobile-navigation[open], .shell .backdrop) { overflow: hidden; }
+  .shell { --panel-padding: 14px; --section-gap: 12px; }
+  .shell .workspace {
+    isolation: isolate;
+    background: var(--app-input);
+  }
+  /* A single fixed layer avoids iOS scaling the sky to the entire document. */
+  .shell .workspace::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url('/clouds.svg') 85% bottom / max(620px, 100%) auto no-repeat,
+      linear-gradient(var(--app-input) 38%, #49486e 82%, #806984);
+  }
+  .shell .workspace > .page {
+    padding: var(--gutter) var(--phone-right) calc(var(--phone-bottom) + 24px) var(--phone-left);
+  }
+  .shell :is(button, summary, a) { touch-action: manipulation; -webkit-tap-highlight-color: #c6c3ff20; }
+  .shell :is(button, summary, a):active:not(:disabled) { opacity: .76; }
+  .shell .toast {
+    bottom: calc(var(--phone-bottom) + 10px);
+    margin-inline: auto;
+    max-width: min(420px, 90vw);
+    pointer-events: none;
+    overflow-wrap: anywhere;
+  }
+
+  /* Single-row toolbar. Search takes the picker’s place while active. */
+  .shell .workspace > header {
+    gap: 4px;
+    padding: calc(6px + env(safe-area-inset-top)) var(--phone-right) 7px var(--phone-left);
+    min-height: var(--phone-top);
+    background: var(--app-input);
+  }
+  .shell .workspace > header .trip-context { flex: 1 1 0; }
+  .shell .trip-menu summary {
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    font-size: clamp(16px, 4.6vw, 19px);
+    letter-spacing: -.02em;
+  }
+  .shell .trip-menu summary .phone-plane { display: block; color: #ffceb5; transform: none; }
+  .shell .trip-menu summary svg:last-child { color: var(--app-muted); }
+  .shell .trip-menu-panel {
+    width: min(400px, calc(100vw - var(--phone-left) - var(--phone-right)));
+    max-height: calc(100dvh - var(--phone-top) - var(--phone-bottom) - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-color: var(--app-border);
+    border-radius: 14px;
+    padding: 6px;
+  }
+  .shell .trip-menu-panel button { min-height: 46px; font-size: 16px; }
+  .shell .workspace > header > .phone-search {
+    display: grid;
+    place-items: center;
+    flex: none;
+    order: 2;
+    border: 0;
+    border-radius: 50%;
+    color: var(--app-muted);
+    background: transparent;
+  }
+  .shell .workspace > header > :is(.primary, .phone-search) { width: 44px; height: 44px; padding: 0; }
+  .shell .workspace > header > .primary {
+    background: var(--app-accent);
+    color: var(--app-bg);
+    border: 3px solid var(--app-input);
+    background-clip: padding-box;
+    border-radius: 50%;
+    box-shadow: none;
+  }
+  .shell .workspace > header > .primary:hover { background-color: #d8d6ff; }
+  .phone-plus { display: block; }
+  .shell .workspace > header > .primary > svg:first-child,
+  .shell .workspace > header:not([data-page="Overview"], [data-page="Itinerary"]) > .primary,
+  .shell .workspace > header:not([data-page="Mia Budget"]) .history-controls,
+  .shell .workspace > header[data-search="false"] .search,
+  .shell .workspace > header[data-search="true"] :is(.trip-context, .primary),
+  .shell.budget-workspace .workspace > header .search,
+  .shell .budget-page > h1 { display: none; }
+  .shell .workspace > header .search { flex: 1 1 0; order: 1; border-radius: 12px; background: var(--app-surface); }
+  .shell .workspace > header .search input { min-width: 0; }
+  .shell .workspace > header .search input::-webkit-search-cancel-button { display: none; }
+  .shell .workspace > header .sync-state { flex-basis: 100%; white-space: normal; font-size: 13px; }
+  .shell .phone-budget-title {
+    font-weight: 650;
+    display: flex; align-items: center; gap: 8px;
+    margin: 0; font-size: 19px; color: var(--app-text);
+  }
+  .phone-budget-title svg { color: var(--trip-teal); }
+
+  /* The overview reads as one trip summary followed by the schedule. */
+  .shell .page.overview-dashboard { gap: 14px; }
+  .trip-overview {
+    min-width: 0;
+    border: 1px solid var(--app-border);
+    border-radius: 16px;
+    overflow: clip;
+    background: var(--app-surface);
+  }
+  .trip-skyline {
+    display: grid;
+    align-content: center;
+    gap: 3px;
+    min-height: 88px;
+    padding: 14px 32% 14px 16px;
+    background: linear-gradient(90deg, #3c3d59 0%, #3c3d59eb 30%, #3c3d5900 67%),
+      url('/clouds.svg') right 42% / auto 118% no-repeat,
+      linear-gradient(120deg, var(--app-surface-raised), #625e94);
+  }
+  .trip-skyline h1 { margin: 0; color: var(--app-text); font-weight: 700; font-family: inherit; font-size: clamp(19px, 5.5vw, 24px); line-height: 1.25; letter-spacing: -.025em; text-wrap: balance; }
+  .trip-skyline span { color: #e4e1fa; font-size: 14px; font-weight: 500; }
+  .trip-overview .dashboard-shortcuts {
+    grid-template-columns: 1fr 1.24fr 1fr;
+    padding-block: 12px;
+    gap: 0;
+  }
+  .shell .trip-overview .dashboard-shortcut {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-content: center;
+    min-height: 48px;
+    gap: 4px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: center;
+  }
+  .shell .trip-overview .dashboard-shortcut + .dashboard-shortcut { border-left: 1px solid var(--app-border); }
+  .trip-overview .dashboard-shortcut svg:first-child { width: 16px; height: 16px; }
+  .trip-overview .dashboard-shortcut b { color: var(--app-muted); font-size: 13px; font-weight: 500; }
+  .trip-overview .dashboard-shortcut .shortcut-value {
+    grid-column: 1 / -1;
+    display: block;
+    font-size: clamp(15px, 4.2vw, 18px);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .trip-overview .dashboard-shortcut :is(small, svg:last-child),
+  .overview-dashboard .dashboard-packing { display: none; }
+  .overview-dashboard .dashboard-panel-header { padding: 3px 12px 3px 14px; min-height: 50px; gap: 4px; }
+  .overview-dashboard .dashboard-panel-header h2 { font-size: 16px; }
+  .overview-dashboard .dashboard-action { font-size: 14px; font-weight: 600; min-height: 44px; gap: 4px; padding-inline: 2px; }
+  .overview-dashboard .dashboard-entry {
+    padding: 12px;
+    gap: 12px;
+    grid-template-columns: 37px minmax(0, 1fr) auto;
+  }
+  .overview-dashboard .dashboard-entry-today { grid-template-columns: 68px minmax(0, 1fr); }
+  .overview-dashboard .dashboard-booking { grid-template-columns: minmax(0, 1fr) auto; }
+  .overview-dashboard .dashboard-entry-copy b { font-size: 15px; line-height: 1.32; font-weight: 650; }
+  .overview-dashboard .dashboard-entry-copy small {
+    font-size: 13px;
+    line-height: 1.4;
+    margin-top: 3px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .overview-dashboard .dashboard-entry .dashboard-date {
+    min-width: 0; white-space: normal; font-size: 13px; font-weight: 500;
+    text-align: center; line-height: 1.25;
+  }
+  .dashboard-date time span { display: block; }
+  .dashboard-date time span:last-child { color: var(--app-accent); font-size: 19px; font-weight: 650; }
+  .overview-dashboard .dashboard-entry-end span:not(.flight-code) { display: none; }
+  .overview-dashboard .dashboard-entry-end:has(.flight-code) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 76px;
+    overflow-wrap: anywhere;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .overview-dashboard .dashboard-entry-end svg { display: block; width: 16px; height: 16px; }
+  .overview-dashboard .dashboard-booking-group h3 { font-size: 15px; padding: 14px 12px 2px; }
+  .overview-dashboard .dashboard-empty { font-size: 14px; }
+  .overview-dashboard .dashboard-balance-rows { padding-block: 4px; }
+  .overview-dashboard .dashboard-panel:has(#dashboard-today-heading):has(.dashboard-empty) { order: 1; }
+  /* On trip days, show today's stops first, only once. */
+  .overview-dashboard .dashboard-columns:has(.dashboard-entry-today) .dashboard-aside { display: contents; }
+  .overview-dashboard .dashboard-panel:has(.dashboard-entry-today) { order: -1; }
+  .overview-dashboard [aria-labelledby="dashboard-schedule-heading"] li:has([data-today="true"]),
+  .overview-dashboard [aria-labelledby="dashboard-schedule-heading"]:has(.dashboard-list):not(:has([data-today="false"])) { display: none; }
+
+  /* Keep primary navigation within thumb reach and secondary actions in one sheet. */
+  .shell .mobile-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 6px max(5px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left));
+    height: var(--phone-bottom);
+    background: var(--app-input);
+    backdrop-filter: none;
+  }
+  .shell .mobile-nav button {
+    min-height: 52px;
+    align-content: center;
+    gap: 4px;
+    font-size: clamp(11px, 3.1vw, 13px);
+    font-weight: 550;
+    line-height: 1.2;
+    letter-spacing: 0;
+    border-radius: 13px;
+  }
+  .shell .mobile-nav button.active { background: var(--app-surface-raised); color: var(--app-text); font-weight: 700; }
+  .shell .mobile-nav button svg { width: 22px; height: 22px; }
+  .shell .mobile-nav button.active svg { stroke-width: 2.35; }
+  .shell .mobile-navigation {
+    inset: auto 0 0;
+    margin-inline: auto;
+    width: min(100%, 520px);
+    height: auto;
+    max-height: calc(100dvh - env(safe-area-inset-top) - 12px);
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+    border-top: 1px solid var(--app-control-border);
+    font-size: 16px;
+  }
+  .shell .mobile-navigation::backdrop { background: #0d0d21b8; }
+  .shell .mobile-navigation[open] { display: block; }
+  .more-heading { display: flex; align-items: center; gap: 9px; padding-left: 10px; font-size: 20px; font-weight: 700; }
+  .more-heading > svg { color: #ffceb5; }
+  .shell .mobile-navigation-close { margin: 0 0 0 auto; border-radius: 50%; }
+  .shell .mobile-navigation nav { margin-block: 8px; gap: 0; }
+  .shell .mobile-navigation nav button { min-height: 50px; font-weight: 550; }
+  .more-history { display: flex; gap: 10px; padding-block: 12px; border-top: 1px solid var(--app-border); }
+  .more-history button {
+    display: flex; align-items: center; gap: 8px; justify-content: center;
+    flex: 1; min-height: 44px; border: 0; border-radius: 10px;
+    font: inherit; font-size: 15px; font-weight: 600;
+    background: var(--app-surface-raised); color: var(--app-text);
+  }
+  .more-history button:disabled { opacity: .55; }
+  .shell .mobile-navigation .sidebar-settings { margin: 0; padding-top: 8px; gap: 4px; }
+  .shell .mobile-navigation .sidebar-settings .soft { order: -1; padding: 0 12px; gap: 14px; border: 0; font-weight: 550; }
+  .shell .mobile-navigation .sidebar-settings .soft svg { width: 20px; height: 20px; color: var(--app-accent); }
+  .shell .mobile-navigation .sidebar-settings .timezone-picker {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 0; padding: 2px 12px; width: 100%; border: none; border-radius: 10px;
+  }
+  .shell .mobile-navigation .sidebar-settings .timezone-picker .zone-trigger { width: auto; gap: 10px; font: inherit; font-size: 15px; }
+  .shell .mobile-navigation .zone-options button { min-height: 44px; }
+
+  /* Quiet, stable forms with room above the keyboard and home indicator. */
+  .shell .backdrop {
+    padding: 0;
+    place-items: end center;
+    grid-template-columns: minmax(0, 1fr);
+    background: #0d0d21b8;
+    backdrop-filter: none;
+  }
+  .shell .modal {
+    max-height: calc(100dvh - env(safe-area-inset-top) - 12px);
+    width: min(100%, 540px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px 16px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+    border: 0;
+    border-top: 1px solid var(--app-control-border);
+  }
+  .shell .modal .close { width: 44px; height: 44px; border-radius: 50%; top: 12px; right: 14px; }
+  .shell .modal > h2 { margin: 0 44px 22px 0; font-family: inherit; font-size: 22px; font-weight: 700; line-height: 1.25; }
+  .shell .modal > p { display: none; }
+  .shell .modal > form { gap: 13px; }
+  .shell .modal > form :is(label, legend) { color: var(--app-text); font-size: 14px; font-weight: 550; gap: 6px; }
+  .shell .modal > form :is(input:not([type=checkbox]), textarea, .miaki-select) {
+    margin: 0; min-height: 46px; padding: 9px 11px;
+    width: 100%; font-size: 16px; font-weight: 400;
+    border-radius: 10px;
+  }
+  .shell .modal > form :is(label, .formrow, .location-fields, fieldset) { min-width: 0; }
+  .shell .modal > form .formrow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; }
+  .shell .modal > form :is(.hours-pending-field, .location-fields button, .split-people label) { min-height: 44px; }
+  .shell .modal > form input[type=checkbox] { width: 20px; height: 20px; flex: none; }
+  .shell .modal .split-people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shell .modal .split-people label {
+    color: var(--app-text);
+    background: var(--app-surface);
+    border-color: var(--app-control-border);
+    overflow-wrap: anywhere;
+  }
+  .shell .modal .split-people label:has(input:checked) {
+    background: var(--app-selected);
+    border-color: var(--app-accent);
+    box-shadow: none;
+  }
+  .shell .modal .split-people input { accent-color: var(--app-accent); }
+  .shell .modal .split-people .avatar { flex: none; }
+  .shell .modal > form .primary { min-height: 48px; font-size: 16px; border-radius: 12px; }
+}
+@media screen and (max-width: 365px) {
+  .shell .modal > form .formrow { grid-template-columns: minmax(0, 1fr); }
+  .trip-skyline { background-size: auto, auto 98%, auto; background-position: center, right -8px bottom, center; }
+  .shell .trip-menu summary .phone-plane, .shell .modal .split-people .avatar { display: none; }
+  .trip-overview .dashboard-shortcut svg:first-child { display: none; }
+  .shell .trip-overview .dashboard-shortcut { grid-template-columns: 1fr; }
+  .overview-dashboard .dashboard-action { font-size: 13px; }
+  .overview-dashboard .dashboard-entry { gap: 8px; padding-inline: 9px; }
+}
+@media screen and (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .shell .mobile-navigation[open], .shell .modal { animation: sheet-in 165ms cubic-bezier(.2,.8,.2,1); }
+  @keyframes sheet-in { from { transform: translateY(22px); opacity: .65; } }
+}
+@media screen and (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .shell *, .shell *::before, .shell *::after { animation: none !important; transition: none !important; }
+}

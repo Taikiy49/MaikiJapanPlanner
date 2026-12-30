@@ -50,11 +50,22 @@
 .notice:not(:empty) { padding: 12px 18px; }
 .paper .empty { display: block; width: 100%; text-align: left; padding: 24px 18px 76px; font-size: 16px; background: transparent; }
 @container (max-width: 560px) {
-  .head { padding: 9px 12px; gap: 8px; }
-  .head h1 { font-size: 16px; gap: 6px; }
-  .head button { min-height: 42px; padding: 0 9px; }
-  .status { font-size: 12px; gap: 4px; }
-  .list li { flex-direction: column; gap: 0; padding: 10px 14px 4px; }
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    background: var(--app-surface-raised);
+    padding: 9px 14px;
+    gap: 1px 10px;
+  }
+  .head h1 { font-size: 17px; gap: 7px; }
+  .head button { grid-area: 1 / 2 / 3; min-height: 44px; padding: 0 11px; }
+  .status { font-size: 13px; gap: 6px; overflow-wrap: anywhere; }
+  .status svg { margin-inline: 2px; flex: none; }
+  .list li { flex-wrap: wrap; align-items: center; gap: 0 8px; padding: 8px 10px 8px 14px; }
+  .body { line-height: 1.5; max-width: 100%; }
+  .tools { gap: 8px; }
   .tools button { width: 44px; height: 44px; }
-  .editor { padding: 12px; }
+  .editor { padding: 10px; }
+  .paper .editor textarea { padding: 4px; line-height: 1.5; }
+  .editor small { margin: 8px 4px 4px; }
 }

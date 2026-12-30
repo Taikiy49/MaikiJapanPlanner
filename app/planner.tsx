@@ -2,7 +2,7 @@
 import AuditLog, { type AuditEntry } from "./audit-log";
 import Profiles from "./profiles";
 import Dropdown from "./dropdown";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import useSidebarEdgeDrag from "./useSidebarEdgeDrag";
 import Budget from "./budget";
@@ -13,7 +13,7 @@ import { BudgetData, emptyBudget } from "@/lib/budget";
 import {
   AlertTriangle, ArrowLeft, ArrowRight, BadgeDollarSign, CalendarDays, ChevronDown, Columns3, List, CirclePlus, Compass, ExternalLink, Hotel as HotelIcon,
   Car, Check, NotebookPen, PanelLeft, ClipboardList, DollarSign, Download, Luggage, Pencil, Plane, Printer, Redo2, Search, ShoppingBag,
-  Sparkles, Tickets, TrainFront, Trash2, Undo2, Users, Utensils, WalletCards, X,
+  Ellipsis, Plus, Sparkles, Tickets, TrainFront, Trash2, Undo2, Users, Utensils, WalletCards, X,
 } from "lucide-react";
 
 const sidebarWidths = { expanded: 10.5, collapsed: 3.5 };
@@ -175,6 +175,12 @@ function chronological<T extends { date: string; time: string }>(items: T[]) {
 function shortDate(date: string) {
   return new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
+function tripRange(days: string[]) {
+  if (!days.length) return "Your trip";
+  const format = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return format.formatRange(new Date(days[0] + "T12:00"), new Date(days[days.length - 1] + "T12:00"));
+}
+
 function friendlyTime(time: string) {
   if (!time) return "Any time";
   if (/\b(?:AM|PM)\b/i.test(time)) return time;
@@ -369,6 +375,11 @@ export default function Home() {
     [historyStatus, setHistoryStatus] = useState({ undo: false, redo: false }),
     [editing, setEditing] = useState<EditTarget | null>(null);
   const sidebarRef = useRef<HTMLElement>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const searchToggle = useRef<HTMLButtonElement>(null);
+  const jumpDate = useRef("");
+  const modalClose = useRef<HTMLButtonElement>(null);
   const mobileMenu = useRef<HTMLDialogElement>(null);
   const sidebarDrag = useSidebarEdgeDrag({
     open: sidebarOpen,
@@ -389,6 +400,46 @@ export default function Home() {
     return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
 
+  useLayoutEffect(() => {
+    if (searchOpen) searchInput.current?.focus({ preventScroll: true });
+  }, [searchOpen]);
+
+  function closeSearch() {
+    setSearchOpen(false);
+    if (tab === "Audit Log") setAuditSearch({ trip: activeTripId, text: "" });
+    else setQuery("");
+    searchToggle.current?.focus({ preventScroll: true });
+  }
+
+  function navigateMobile(name: string) {
+    setQuery("");
+    setAuditSearch({ trip: "", text: "" });
+    setSearchOpen(false);
+    mobileMenu.current?.close();
+    if (name === tab) window.scrollTo(0, 0);
+    setTab(name);
+  }
+
+  useLayoutEffect(() => {
+    const date = jumpDate.current;
+    jumpDate.current = "";
+    if (!window.matchMedia("(max-width: 900px)").matches) return;
+    const day = date && Array.from(itineraryBoard.current?.children ?? []).find(
+      item => item.getAttribute("data-date") === date
+    );
+    if (day) day.scrollIntoView({ block: "start", inline: "start", behavior: "instant" });
+    else window.scrollTo({ top: 0, behavior: "instant" });
+  }, [tab, activeTripId]);
+
+  function openDay(date: string) {
+    jumpDate.current = date;
+    rememberAgendaDate(date);
+    setQuery("");
+    setSearchOpen(false);
+    setCalendarView("agenda");
+    setTab("Itinerary");
+  }
+
   function openMobileMenu() {
     if (!mobileMenu.current?.open) mobileMenu.current?.showModal();
     setMobileMenuOpen(true);
@@ -406,7 +457,15 @@ export default function Home() {
   const historyApplying = useRef(false);
 
   useEffect(() => {
-    if (!modal) setEditing(null);
+    if (!modal) {
+      setEditing(null);
+      return;
+    }
+    const trigger = document.activeElement;
+    if (!modalClose.current?.closest(".modal")?.contains(trigger)) modalClose.current?.focus({ preventScroll: true });
+    return () => {
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
+    };
   }, [modal]);
 
   useEffect(() => {
@@ -522,7 +581,6 @@ export default function Home() {
   }
 
   useEffect(() => {
-    setNow(new Date());
     fetch("/api/state", { cache: "no-store" })
       .then((response) => {
         if (response.status === 401) return window.location.replace("/");
@@ -545,8 +603,20 @@ export default function Home() {
       .catch(() => setSyncStatus("Database unavailable — changes are not saved"));
   }, []);
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1_000);
-    return () => window.clearInterval(timer);
+    // The planner displays minutes. Skip clock renders while the app is backgrounded.
+    let timer: number;
+    const updateClock = () => {
+      clearTimeout(timer);
+      if (document.hidden) return;
+      setNow(new Date());
+      timer = window.setTimeout(updateClock, 60000 - (Date.now() % 60000));
+    };
+    updateClock();
+    document.addEventListener("visibilitychange", updateClock);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", updateClock);
+    };
   }, []);
   useEffect(() => {
     if (!ready || !activeTripId) return;
@@ -660,6 +730,8 @@ export default function Home() {
       ),
     ),
     nav = ["Overview", "Itinerary", "Expenses", "Packing", "Notes", "Mia Budget", "Audit Log"];
+  const flights = reservations.filter(item => item.kind === "Flight");
+  const hotels = reservations.filter(item => item.kind === "Hotel");
   const [renameId, setRenameId] = useState("");
   const renameTarget = trips.find(trip => trip.id === renameId);
   const [auditSearch, setAuditSearch] = useState({ trip: "", text: "" });
@@ -675,8 +747,8 @@ export default function Home() {
   const upcomingAgendaEntries = allAgendaEntries.filter((entry) => entry.date >= todayKey);
   const overviewTimeline = (upcomingAgendaEntries.length ? upcomingAgendaEntries : allAgendaEntries.slice(-6)).slice(0, 6);
   const overviewShowsHistory = !upcomingAgendaEntries.length && allAgendaEntries.length > 0;
-  const flightBookings = chronological(reservations.filter((item) => item.kind === "Flight"));
-  const hotelBookings = chronological(reservations.filter((item) => item.kind === "Hotel"));
+  const flightBookings = chronological(flights);
+  const hotelBookings = chronological(hotels);
   const otherBookings = chronological(reservations.filter((item) => item.kind !== "Flight" && item.kind !== "Hotel"));
   const tripDates = itineraryDates([...plans.map((item) => item.date), ...reservations.map((item) => item.date)]);
   const agendaDates = searchText ? Array.from(new Set([...visiblePlans.map((item) => item.date), ...visibleReservations.map((item) => item.date)]))
@@ -943,6 +1015,8 @@ export default function Home() {
   }
   const navIcons = [Compass, CalendarDays, BadgeDollarSign, Luggage, NotebookPen, WalletCards, ClipboardList];
 
+  const searchLabel = tab === "Audit Log" ? "Search audit log" : "Search itinerary and bookings";
+  const showSearch = searchOpen || Boolean(tab === "Audit Log" ? auditQuery : query);
   const sidebarSettings = (menuId: string, openTravelers: () => void) => (
     <div className="sidebar-settings">
       <div className="timezone-picker">
@@ -987,7 +1061,7 @@ export default function Home() {
       "--sidebar-expanded-width": `${sidebarWidths.expanded}rem`,
       "--sidebar-collapsed-width": `${sidebarWidths.collapsed}rem`,
     } as CSSProperties} className={`shell ${sidebarOpen ? "sidebar-open" : "sidebar-closed"}${tab === "Mia Budget" ? " budget-workspace" : ""}`}>
-      <aside id="planner-sidebar" ref={sidebarRef}
+      <aside inert={!!modal} id="planner-sidebar" ref={sidebarRef}
         data-sidebar-dragging={sidebarDrag.dragging || undefined}
         style={sidebarDrag.dragging && sidebarDrag.dimensions ? {
           "--sidebar-preview-width": `${(sidebarOpen ? sidebarDrag.dimensions.expandedWidth : sidebarDrag.dimensions.collapsedWidth) + sidebarDrag.offset}px`,
@@ -1041,13 +1115,13 @@ export default function Home() {
           aria-controls="planner-sidebar"
         />
       </aside>
-      <section className="workspace">
-        <header>
+      <section className="workspace" inert={!!modal}>
+        <header data-search={showSearch} data-page={tab}>
           <button className="sidebar-toggle" aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"} title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"} aria-expanded={sidebarOpen} aria-controls="planner-sidebar" onClick={() => setSidebarOpen((open) => !open)}><PanelLeft size={20} aria-hidden="true"/></button>
-          <button type="button" className="mobile-menu-toggle" aria-label="Open navigation menu" aria-controls="mobile-navigation" aria-expanded={mobileMenuOpen} aria-haspopup="dialog" onClick={openMobileMenu}><List size={20} aria-hidden="true" /></button>
+          {tab === "Mia Budget" && <h1 className="phone-budget-title"><WalletCards size={22} aria-hidden="true" /> Mia’s budget</h1>}
           {tab !== "Mia Budget" && <div className="trip-context">
             <details className="trip-menu" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) event.currentTarget.open = false; }} onKeyDown={(event) => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
-              <summary aria-label="Select trip"><span>{tripName}</span><ChevronDown size={17} aria-hidden="true" /></summary>
+              <summary aria-label="Select trip"><Plane className="phone-plane" size={23} aria-hidden="true" /><span>{tripName}</span><ChevronDown size={17} aria-hidden="true" /></summary>
               <div className="trip-menu-panel" onClick={(event) => { if ((event.target as HTMLElement).closest("button")) event.currentTarget.closest("details")?.removeAttribute("open"); }}>
                 {trips.map(trip => {
                   const current = trip.id === activeTripId;
@@ -1066,18 +1140,39 @@ export default function Home() {
               </div>
             </details>
           </div>}
+          {tab !== "Mia Budget" && <button type="button" className="phone-search" ref={searchToggle}
+            aria-label={showSearch ? "Close search" : searchLabel} aria-expanded={showSearch} aria-controls="planner-search"
+            onClick={() => showSearch ? closeSearch() : setSearchOpen(true)}>
+            {showSearch ? <X size={22} /> : <Search size={21} />}
+          </button>}
           <label className="search">
-            <Search size={18} />
+            <Search size={18} aria-hidden="true" />
             <input
               type="search"
-              aria-label={tab === "Audit Log" ? "Search audit log" : "Search itinerary and bookings"}
+              id="planner-search"
+              name="search"
+              autoComplete="off"
+              ref={searchInput}
+              enterKeyHint="search"
+              onKeyDown={event => {
+                if (event.key === "Escape" && showSearch) {
+                  event.preventDefault();
+                  closeSearch();
+                }
+                if (event.key === "Enter") event.currentTarget.blur();
+              }}
+              aria-label={searchLabel}
               value={tab === "Audit Log" ? auditQuery : query}
               onChange={(e) => {
+                if (window.matchMedia("(max-width: 900px)").matches) {
+                  window.scrollTo({ top: 0, behavior: "instant" });
+                  itineraryBoard.current?.scrollTo({ left: 0, behavior: "instant" });
+                }
                 if (tab === "Audit Log") return setAuditSearch({trip: activeTripId, text: e.target.value});
                 setQuery(e.target.value);
                 if (e.target.value.trim()) setTab("Itinerary");
               }}
-              placeholder={tab === "Audit Log" ? "Search changes, people, or dates…" : "Search plans and places..."}
+              placeholder={tab === "Audit Log" ? "Search changes, people, or dates…" : "Search plans and places…"}
             />
           </label>
           {(/unavailable|failed|error|not saved|offline/i.test(syncStatus)) && <span className="sync-state" role="status" title={syncStatus}>{syncStatus}</span>}
@@ -1090,21 +1185,26 @@ export default function Home() {
             </button>
           </div>
           <button className="primary" aria-label={tab === "Expenses" ? "Add expense" : "Add itinerary item"} title={tab === "Expenses" ? "Add expense" : "Add itinerary item"} onClick={() => { if (tab === "Expenses") setModal("expense"); else openPlanModal(); }}>
-            <CirclePlus size={17} />
+            <CirclePlus size={17} /><Plus className="phone-plus" size={23} />
           </button>
         </header>
         {tab === "Overview" && (
           <div className="page overview-dashboard">
-            <section aria-label="Trip shortcuts">
+            <section className="trip-overview" aria-label="Trip shortcuts">
+              <div className="trip-skyline">
+                <h1>{tripRange(tripDates)}</h1>
+                <span>{tripDates.length > 0 && `${tripDates.length} ${tripDates.length === 1 ? "day" : "days"} · `}{people.length} {people.length === 1 ? "traveler" : "travelers"}</span>
+              </div>
               <div className="dashboard-shortcuts">
                 {[
-                  { label: "Itinerary", icon: CalendarDays, detail: `${plans.length + reservations.length} scheduled items` },
-                  { label: "Expenses", icon: BadgeDollarSign, detail: `${cash(spent)} spent · ${expenses.length} purchases` },
-                  { label: "Packing", icon: Luggage, detail: `${packing.filter((item) => !packed.includes(item.id)).length} left to pack` },
-                ].map(({ label, icon: Icon, detail }) => (
+                  { label: "Itinerary", icon: CalendarDays, compact: allAgendaEntries.length + (allAgendaEntries.length === 1 ? " item" : " items"), detail: `${plans.length + reservations.length} scheduled items` },
+                  { label: "Expenses", icon: BadgeDollarSign, compact: cash(spent), detail: `${cash(spent)} spent · ${expenses.length} purchases` },
+                  { label: "Packing", icon: Luggage, compact: packed.length + " of " + packing.length, detail: `${packing.filter((item) => !packed.includes(item.id)).length} left to pack` },
+                ].map(({ label, icon: Icon, detail, compact }) => (
                   <button type="button" key={label} className="dashboard-shortcut" onClick={() => setTab(label)}>
                     <Icon size={19} aria-hidden="true" />
                     <span><b>{label}</b><small>{detail}</small></span>
+                    <strong className="shortcut-value">{compact}</strong>
                     <ArrowRight size={15} aria-hidden="true" />
                   </button>
                 ))}
@@ -1134,21 +1234,19 @@ export default function Home() {
                             if (flightNumber) {
                               window.open(flightStatusUrl(flightNumber), "_blank", "noopener,noreferrer");
                             } else {
-                              rememberAgendaDate(entry.date);
-                              setCalendarView("agenda");
-                              setTab("Itinerary");
+                              openDay(entry.date);
                             }
                           }}>
                             <span className="dashboard-date">
                               {entry.date === todayKey && <span className="today-label">Today</span>}
-                              {shortDate(entry.date)}
+                              <time dateTime={entry.date}>{shortDate(entry.date).split(" ").map((part, i) => <span key={i}>{i ? " " : ""}{part}</span>)}</time>
                             </span>
                             <span className="dashboard-entry-copy">
                               <b>{entry.title}</b>
                               <small>{friendlyTime(entry.time)}{arrivalTime ? ` → ${friendlyTime(arrivalTime)}` : ""}{entry.location ? ` · ${entry.location}` : ""}</small>
                             </span>
                             <span className="dashboard-entry-end">
-                              <span>{flightNumber || entry.kind}</span>
+                              <span className={flightNumber ? "flight-code" : undefined}>{flightNumber || entry.kind}</span>
                               {flightNumber ? <ExternalLink size={14} aria-hidden="true" /> : <ArrowRight size={14} aria-hidden="true" />}
                             </span>
                           </button>
@@ -1171,8 +1269,7 @@ export default function Home() {
                       {todayAgendaEntries.map((entry) => (
                         <li key={`today-${entry.source}-${entry.item.id}`}>
                           <button type="button" className="dashboard-entry dashboard-entry-today" data-today="true" onClick={() => {
-                            rememberAgendaDate(entry.date);
-                            setTab("Itinerary");
+                            openDay(entry.date);
                           }}>
                             <span className="dashboard-date">{friendlyTime(entry.time)}</span>
                             <span className="dashboard-entry-copy">
@@ -1225,8 +1322,7 @@ export default function Home() {
                               if (item.flightNumber) {
                                 window.open(flightStatusUrl(item.flightNumber), "_blank", "noopener,noreferrer");
                               } else {
-                                rememberAgendaDate(item.date);
-                                setTab("Itinerary");
+                                openDay(item.date);
                               }
                             }}>
                               <span className="dashboard-entry-copy">
@@ -1249,10 +1345,9 @@ export default function Home() {
         {tab === "Itinerary" && (
           <div className="page unified-itinerary">
             <section className="agenda-summary">
-              <div><b>{tripDates.length}</b><span>days</span></div>
-              <div><b>{plans.length}</b><span>plans</span></div>
-              <div><b>{reservations.filter((item) => item.kind === "Flight").length}</b><span>flights</span></div>
-              <div><b>{reservations.filter((item) => item.kind === "Hotel").length}</b><span>hotels</span></div>
+              {[[tripDates.length, "day"], [plans.length, "plan"], [flights.length, "flight"], [hotels.length, "hotel"]].map(([count, label]) => (
+                <div key={label}><b>{count}</b><span>{label}{count !== 1 && "s"}</span></div>
+              ))}
               <button onClick={() => openPlanModal()}><CirclePlus size={16} /> Add itinerary item</button>
             </section>
             <div className="itinerary-view-toolbar">
@@ -1280,7 +1375,7 @@ export default function Home() {
                   ...visiblePlans.filter((item) => item.date === date).map((item) => ({ source: "plan" as const, time: item.time, item })),
                   ...visibleReservations.filter((item) => item.date === date).map((item) => ({ source: "reservation" as const, time: item.time, item })),
                 ].sort((a, b) => minutesFromTime(a.time) - minutesFromTime(b.time));
-                return <section className={`unified-day ${date === todayKey ? "today" : ""}`} aria-current={date === todayKey ? "date" : undefined} key={date}>
+                return <section className={`unified-day ${date === todayKey ? "today" : ""}`} aria-current={date === todayKey ? "date" : undefined} key={date} data-date={date}>
                   <header>
                     <div><b>{new Date(date + "T12:00").getDate()}</b><span>{new Date(date + "T12:00").toLocaleString("en", { month: "short" })}</span></div>
                     <p><strong>{new Date(date + "T12:00").toLocaleString("en", { weekday: "long" })}</strong><small>{new Date(date + "T12:00").toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" })}</small></p>
@@ -1309,7 +1404,7 @@ export default function Home() {
               }) : <div className="agenda-empty"><Empty text={searchText ? `No itinerary items match “${query.trim()}”.` : "Your itinerary is empty. Add the first activity, flight, hotel, or booking."} />{!searchText && <button className="primary" onClick={() => openPlanModal()}><CirclePlus size={17} /> Add to itinerary</button>}</div>}
             </div>
             <section className="agenda-extras">
-              <div className="card notes-card"><Title over="KEEP HANDY" title="Trip notes" /><textarea value={tripNotes} onChange={(event) => setTripNotes(event.target.value)} placeholder="Emergency contacts, meetup details, hotel address, reminders…" /></div>
+              <div className="card notes-card"><Title over="KEEP HANDY" title="Trip notes" /><textarea aria-label="Trip notes" value={tripNotes} onChange={(event) => setTripNotes(event.target.value)} placeholder="Emergency contacts, meetup details, hotel address, reminders…" /></div>
               <div className="card links-card"><Title over="DOCUMENTS & LINKS" title="Quick links" action={<button onClick={() => setModal("link")}><CirclePlus size={16} /> Link</button>} />{tripLinks.length ? tripLinks.map((link) => <div key={link.id}><a href={link.url} target="_blank" rel="noreferrer"><i><ExternalLink size={14} /></i><span>{link.label}</span></a><button className="edit" aria-label={`Edit ${link.label}`} onClick={() => { setEditing({ type: "link", item: link }); setModal("link"); }}><Pencil size={14} /></button><button aria-label={`Remove ${link.label}`} onClick={() => setTripLinks((items) => items.filter((item) => item.id !== link.id))}>×</button></div>) : <Empty text="Save tickets, maps, menus, or shared documents." />}</div>
             </section>
           </div>
@@ -1481,7 +1576,7 @@ export default function Home() {
               <div className="hub-side">
                 <section className="card notes-card">
                   <Title over="KEEP HANDY" title="Important notes" />
-                  <textarea value={tripNotes} onChange={(event) => setTripNotes(event.target.value)} placeholder="Emergency contacts, allergies, accessibility needs, hotel address, meetup rules…" />
+                  <textarea aria-label="Trip notes" value={tripNotes} onChange={(event) => setTripNotes(event.target.value)} placeholder="Emergency contacts, allergies, accessibility needs, hotel address, meetup rules…" />
                   <small>Saved to the shared planner database.</small>
                 </section>
                 <section className="card links-card">
@@ -1592,14 +1687,12 @@ export default function Home() {
       {modal && (
         <div
           className="backdrop"
-          role="button"
-          tabIndex={0}
-          aria-label="Close dialog"
+          role="presentation"
           onKeyDown={(event) => { if (event.key === "Escape") setModal(null); }}
           onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(null); }}
         >
           <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-            <button className="close" aria-label="Close dialog" onClick={() => setModal(null)}>
+            <button ref={modalClose} className="close" aria-label="Close dialog" onClick={() => setModal(null)}>
               <X size={19} />
             </button>
             {modalCopy?.[0] && <small>{modalCopy[0]}</small>}
@@ -1772,32 +1865,41 @@ export default function Home() {
           </div>
         </div>
       )}
-      {toast && <div className="toast">✓ {toast}</div>}
-      <nav className="mobile-nav" aria-label="Primary mobile navigation">
+      {toast && <div className="toast" role="status">{toast}</div>}
+      <nav inert={!!modal} className="mobile-nav" aria-label="Primary mobile navigation">
         {nav.slice(0, 4).map((name, index) => {
           const Icon = navIcons[index];
-          return <button type="button" key={name} className={tab === name ? "active" : ""} aria-current={tab === name ? "page" : undefined} onClick={() => setTab(name)}>
+          return <button type="button" key={name} className={tab === name ? "active" : ""} aria-current={tab === name ? "page" : undefined} onClick={() => navigateMobile(name)}>
             <span><Icon aria-hidden="true" /></span>{name}
           </button>;
         })}
         <button type="button" className={!nav.slice(0, 4).includes(tab) ? "active" : ""} aria-controls="mobile-navigation" aria-expanded={mobileMenuOpen} aria-haspopup="dialog" onClick={openMobileMenu}>
-          <span><List aria-hidden="true" /></span>More
+          <span><Ellipsis aria-hidden="true" /></span>More
         </button>
       </nav>
       <dialog id="mobile-navigation" className="mobile-navigation" ref={mobileMenu} aria-label="Navigation menu"
         onClose={() => setMobileMenuOpen(false)}
         onClick={(event) => {
-          if (event.target === event.currentTarget && event.clientX > event.currentTarget.getBoundingClientRect().right) event.currentTarget.close();
+          if (event.target !== event.currentTarget) return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          if (event.clientY < rect.top || event.clientX < rect.left || event.clientX > rect.right) event.currentTarget.close();
         }}>
-        <button type="button" className="mobile-navigation-close" aria-label="Close navigation menu" onClick={() => mobileMenu.current?.close()}><X size={20} aria-hidden="true" /></button>
-        <nav aria-label="Planner pages">
-          {nav.map((name, index) => {
-            const Icon = navIcons[index];
-            return <button type="button" key={name} aria-current={tab === name ? "page" : undefined} onClick={() => { setTab(name); mobileMenu.current?.close(); }}>
+        <div className="more-heading">
+          <Plane size={22} aria-hidden="true" /> Miaki
+          <button type="button" className="mobile-navigation-close" aria-label="Close navigation menu" onClick={() => mobileMenu.current?.close()}><X size={20} aria-hidden="true" /></button>
+        </div>
+        <nav aria-label="More planner pages">
+          {nav.slice(4).map((name, index) => {
+            const Icon = navIcons[index + 4];
+            return <button type="button" key={name} aria-current={tab === name ? "page" : undefined} onClick={() => navigateMobile(name)}>
               <Icon size={20} aria-hidden="true" />{name}
             </button>;
           })}
         </nav>
+        <div className="more-history" role="group" aria-label="Change history">
+          <button type="button" disabled={!historyStatus.undo} onClick={() => { undoChange(); mobileMenu.current?.close(); }}><Undo2 size={18}/> Undo</button>
+          <button type="button" disabled={!historyStatus.redo} onClick={() => { redoChange(); mobileMenu.current?.close(); }}><Redo2 size={18}/> Redo</button>
+        </div>
         {sidebarSettings("mobile-zones", () => { mobileMenu.current?.close(); setModal("person"); })}
       </dialog>
     </main>
@@ -1861,6 +1963,7 @@ function Field({
       <input
         name={name}
         type={type}
+        inputMode={type === "number" ? "decimal" : undefined}
         placeholder={placeholder}
         step={step}
         defaultValue={defaultValue}

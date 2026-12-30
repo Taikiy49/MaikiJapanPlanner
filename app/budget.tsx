@@ -18,7 +18,7 @@ export default function Budget({ value, onChange }: { value: BudgetData; onChang
   return <div className="page budget-page" role="region" aria-label="Mia Budget">
     <h1>Mia’s budget</h1>
     <section className="budget-ledger">
-      <div className="paycheck-field"><label htmlFor="budget-paycheck">Monthly paycheck</label><div><DollarSign size={20}/><input id="budget-paycheck" aria-label="Monthly paycheck" type="number" min="0" step="0.01" placeholder="0.00" value={value.paycheck || ""} onChange={(e) => onChange({ ...value, paycheck: Number(e.target.value) })}/></div><Recurring name="Monthly paycheck" checked={value.paycheckRecurring} onChange={(checked) => onChange({ ...value, paycheckRecurring: checked })}/></div>
+      <div className="paycheck-field"><label htmlFor="budget-paycheck">Monthly paycheck</label><div><DollarSign size={20}/><input id="budget-paycheck" aria-label="Monthly paycheck" type="number" inputMode="decimal" min="0" step="0.01" placeholder="0.00" value={value.paycheck || ""} onChange={(e) => onChange({ ...value, paycheck: Number(e.target.value) })}/></div><Recurring name="Monthly paycheck" checked={value.paycheckRecurring} onChange={(checked) => onChange({ ...value, paycheckRecurring: checked })}/></div>
       <div className={`remaining-number ${totals.remaining < 0 ? "negative" : ""}`}><span>Remaining</span><b>{money(totals.remaining)}</b>{totals.remaining < 0 && <small>Over budget</small>}</div>
     <section className="budget-summary" aria-label="Budget summary">
       <Metric icon={<ReceiptText/>} label="Bills" value={money(totals.bills)}/><Metric icon={<PiggyBank/>} label="Savings" value={money(totals.saved)}/><Metric icon={<WalletCards/>} label="Total committed" value={money(totals.committed)}/>
@@ -34,9 +34,9 @@ export default function Budget({ value, onChange }: { value: BudgetData; onChang
         <div aria-hidden="true" className="budget-labels"><span>Name</span><span>Type</span><span>Amount</span><span>Recurring</span></div>
         {!value.items.length && <p className="budget-empty">Add a bill or savings goal to get started.</p>}
         <div className="commitment-list">{value.items.map((item) => <div className="commitment-row" key={item.id}>
-          <input aria-label="Commitment name" value={item.name} onChange={(e) => updateItem(item.id, { name: e.target.value })}/>
+          <input aria-label="Commitment name" placeholder="Item name" value={item.name} onChange={(e) => updateItem(item.id, { name: e.target.value })}/>
           <Dropdown label={`${item.name} type`} options={[{ value: "bill", label: "Bill" }, { value: "saving", label: "Savings" }]} value={item.kind} onValueChange={kind => updateItem(item.id, { kind: kind as BudgetItem["kind"] })} />
-          <label className="money-input"><DollarSign size={14}/><input aria-label={`${item.name} amount`} type="number" min="0" step="0.01" placeholder="0.00" value={item.amount || ""} onChange={(e) => updateItem(item.id, { amount: Number(e.target.value) })}/></label>
+          <label className="money-input"><DollarSign size={14}/><input aria-label={`${item.name} amount`} type="number" inputMode="decimal" min="0" step="0.01" placeholder="0.00" value={item.amount || ""} onChange={(e) => updateItem(item.id, { amount: Number(e.target.value) })}/></label>
           <Recurring name={item.name || "Commitment"} checked={item.recurring} onChange={(recurring) => updateItem(item.id, { recurring })}/>
           <button className="icon-button" aria-label={`Remove ${item.name}`} onClick={() => onChange({ ...value, items: value.items.filter((entry) => entry.id !== item.id) })}><Trash2 size={15}/></button>
         </div>)}</div>
