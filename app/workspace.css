@@ -438,3 +438,14 @@
   .shell .trip-menu-panel .trip-choice { grid-template-columns: minmax(0, 1fr) 44px; }
   .shell .trip-choice button { min-height: 44px; }
 }
+
+.shell .trip-menu summary > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -.015em;
+}
