@@ -656,14 +656,12 @@
 
 @media screen {
   .shell .payer-lists .card.expenses { padding-top: 0; }
-  .shell .payer-lists h2[data-payer="mia"] { --payer-color: var(--trip-lavender); }
-  .shell .payer-lists h2[data-payer="taiki"] { --payer-color: var(--trip-sky); }
-  .shell .payer-lists h2[data-payer] {
+  .shell .payer-lists h2 {
     padding-block: var(--panel-padding);
-    color: var(--payer-color, var(--app-text));
-    background: color-mix(in srgb, var(--payer-color, transparent) 8%, transparent);
+    color: var(--trip-sky);
+    background: color-mix(in srgb, var(--trip-sky) 8%, transparent);
   }
-  .shell .payer-lists h2[data-payer] strong { color: var(--payer-color, var(--app-accent)); }
+  .shell .payer-lists h2 strong { color: inherit; }
 }
 
 @media screen {

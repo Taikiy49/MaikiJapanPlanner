@@ -1547,7 +1547,7 @@ export default function Home() {
                 const purchases = expenses.filter(e => e.paidBy === id);
                 return (
                 <section className="card expenses" key={id}>
-                  <h2 data-payer={pname(id).trim().split(/\s+/)[0].toLowerCase()}>Paid by {pname(id)} <strong>{cash(purchases.reduce((sum, e) => sum + (e.amount ?? 0), 0))}</strong></h2>
+                  <h2>Paid by {pname(id)} <strong>{cash(purchases.reduce((sum, e) => sum + (e.amount ?? 0), 0))}</strong></h2>
                   {!purchases.length && <p>No purchases yet</p>}
                   {purchases.map(e => (
                     <div className="expense" data-today={e.date === todayKey} key={e.id}>
