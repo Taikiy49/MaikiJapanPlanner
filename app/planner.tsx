@@ -7,11 +7,10 @@ import useSidebarEdgeDrag from "./useSidebarEdgeDrag";
 import Budget from "./budget";
 import Notes from "./notes";
 import "./dashboard.css";
-import Photos from "./photos";
 import { itineraryDates, zonedDateKey } from "@/lib/itinerary";
 import { BudgetData, emptyBudget } from "@/lib/budget";
 import {
-  AlertTriangle, ArrowLeft, ArrowRight, BadgeDollarSign, CalendarDays, Camera, ChevronDown, Columns3, List, CirclePlus, Compass, ExternalLink, Hotel as HotelIcon,
+  AlertTriangle, ArrowLeft, ArrowRight, BadgeDollarSign, CalendarDays, ChevronDown, Columns3, List, CirclePlus, Compass, ExternalLink, Hotel as HotelIcon,
   Car, Check, NotebookPen, PanelLeft, ClipboardList, DollarSign, Download, LogOut, Luggage, Pencil, Plane, Printer, Redo2, Search, ShoppingBag,
   Sparkles, Tickets, TrainFront, Trash2, Undo2, Users, Utensils, WalletCards, WandSparkles, X,
 } from "lucide-react";
@@ -665,7 +664,7 @@ export default function Home() {
         {},
       ),
     ),
-    nav = ["Overview", "Itinerary", "Expenses", "Packing", "Photos", "Notes", "Audit Log", "Mia Budget"];
+    nav = ["Overview", "Itinerary", "Expenses", "Packing", "Notes", "Audit Log", "Mia Budget"];
   const [auditFilter, setAuditFilter] = useState({ trip: "", category: "All" });
   const auditCategories = Array.from(new Set(auditLog.map(entry => entry.category))).sort();
   const activeCategory = auditFilter.trip === activeTripId && auditCategories.some(c => c === auditFilter.category)
@@ -991,7 +990,7 @@ export default function Home() {
     URL.revokeObjectURL(url);
     setToast("Trip backup downloaded");
   }
-  const navIcons = [Compass, CalendarDays, BadgeDollarSign, Luggage, Camera, NotebookPen, ClipboardList, WalletCards];
+  const navIcons = [Compass, CalendarDays, BadgeDollarSign, Luggage, NotebookPen, ClipboardList, WalletCards];
 
   const sidebarSettings = (menuId: string, openTravelers: () => void) => (
     <div className="sidebar-settings">
@@ -1135,7 +1134,6 @@ export default function Home() {
                   { label: "Itinerary", icon: CalendarDays, detail: `${plans.length + reservations.length} scheduled items` },
                   { label: "Expenses", icon: BadgeDollarSign, detail: `${cash(spent)} spent · ${expenses.length} purchases` },
                   { label: "Packing", icon: Luggage, detail: `${packing.filter((item) => !packed.includes(item.id)).length} left to pack` },
-                  { label: "Photos", icon: Camera, detail: "Trip and personal albums" },
                 ].map(({ label, icon: Icon, detail }) => (
                   <button type="button" key={label} className="dashboard-shortcut" onClick={() => setTab(label)}>
                     <Icon size={19} aria-hidden="true" />
@@ -1645,8 +1643,6 @@ export default function Home() {
             </section>
           </div>
         )}
-        {tab === "Photos" && <Photos key={activeTripId} activeTripId={activeTripId}
-          trips={trips.map((trip) => ({ id: trip.id, name: trip.id === activeTripId ? tripName : trip.tripName }))} />}
         {tab === "Notes" && <Notes key={activeTripId} tripId={activeTripId} value={tripNotes} onChange={setTripNotes} syncStatus={syncStatus} />}
         {tab === "Mia Budget" && <Budget value={budget} onChange={setBudget} />}
       </section>
