@@ -666,10 +666,12 @@ export default function Home() {
     ),
     nav = ["Overview", "Itinerary", "Expenses", "Packing", "Notes", "Audit Log", "Mia Budget"];
   const [auditFilter, setAuditFilter] = useState({ trip: "", category: "All" });
-  const auditCategories = Array.from(new Set(auditLog.map(entry => entry.category))).sort();
+  const auditTab = ({ category }: AuditEntry) =>
+    category === "Expense" ? "Expenses" : category === "Traveler" ? "Travelers" : category;
+  const auditCategories = Array.from(new Set(auditLog.map(auditTab))).sort();
   const activeCategory = auditFilter.trip === activeTripId && auditCategories.some(c => c === auditFilter.category)
     ? auditFilter.category : "All";
-  const visibleAudit = activeCategory === "All" ? auditLog : auditLog.filter(entry => entry.category === activeCategory);
+  const visibleAudit = activeCategory === "All" ? auditLog : auditLog.filter(entry => auditTab(entry) === activeCategory);
   const todayKey = now ? zonedDateKey(now, timezone) : "";
   const searchText = query.trim().toLowerCase();
   const visiblePlans = searchText ? plans.filter((item) => `${item.title} ${item.place} ${item.notes || ""} ${item.type} ${item.date} ${item.time}`.toLowerCase().includes(searchText)) : plans;
@@ -1631,8 +1633,8 @@ export default function Home() {
                 {["All", ...auditCategories].map(category => (
                   <button key={category} type="button" aria-pressed={activeCategory === category}
                     onClick={() => setAuditFilter({ trip: activeTripId, category })}>
-                    {category === "Expense" ? "Expenses" : category === "Traveler" ? "Travelers" : category}
-                    <span>{category === "All" ? auditLog.length : auditLog.filter(entry => entry.category === category).length}</span>
+                    {category}
+                    <span>{category === "All" ? auditLog.length : auditLog.filter(entry => auditTab(entry) === category).length}</span>
                   </button>
                 ))}
               </div>
@@ -1640,8 +1642,8 @@ export default function Home() {
                 const isToday = zonedDateKey(new Date(entry.at), timezone) === todayKey;
                 return (
                 <article className="audit-entry" data-today={isToday} key={entry.id}>
-                  <i className={`audit-icon ${entry.category.toLowerCase()}`}><ClipboardList size={16} /></i>
-                  <div><span><em>{entry.category}</em><strong>{entry.action}</strong></span><h3>{entry.detail}</h3><p>{entry.actor}</p></div>
+                  <i className={`audit-icon ${auditTab(entry).toLowerCase()}`}><ClipboardList size={16} /></i>
+                  <div><span><em>{auditTab(entry)}</em><strong>{entry.action}</strong></span><h3>{entry.detail}</h3><p>{entry.actor}</p></div>
                   <time dateTime={new Date(entry.at).toISOString()}>{isToday && <span className="today-label">Today · </span>}{new Intl.DateTimeFormat("en-US", { timeZone: timezone, month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }).format(entry.at)}</time>
                 </article>
               ); })}</div> : <div className="audit-empty"><ClipboardList size={28} /><h3>No recorded changes yet</h3><p>New itinerary, expense, traveler, and packing changes will appear here automatically.</p></div>}

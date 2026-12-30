@@ -228,7 +228,7 @@
     color: var(--app-accent);
     background: transparent;
   }
-  .shell .audit-entry .audit-icon.expense { color: var(--app-success); }
+  .shell .audit-entry .audit-icon.expenses { color: var(--app-success); }
   .shell .audit-empty { color: var(--app-muted); }
 
   .paycheck-field > div,
@@ -439,12 +439,11 @@
   .shell .modal .traveler-item button[aria-label^="Remove "]:enabled { color: var(--action-red); }
 }
 
-/* Keep stripe parity local to each list, excluding headings and controls. */
+/* Separate sections with headers and dividers; keep list backgrounds uniform. */
 @media screen {
-  .shell {
-    --row-dark: var(--app-surface);
-    --row-light: #34354e;
-  }
+  .shell .card.audit-card { padding-top: 0; }
+  .shell .audit-card .audit-head { padding-top: var(--panel-padding); }
+  .shell .audit-card :is(.audit-head, .audit-filters) { background-color: var(--app-input); }
 
   .dashboard-booking-group:nth-child(even) { background-color: rgb(255 255 255 / 1.5%); }
 
@@ -454,39 +453,14 @@
     border-start-end-radius: inherit;
   }
 
-  .shell .dashboard-list > li:nth-child(even) > .dashboard-entry-today:not(:hover, :focus-visible),
-  .shell .dashboard-balance-rows > .settlement:nth-child(even),
-  .shell .payer-lists .expenses > .expense:nth-child(even of .expense),
-  .shell .audit-list > .audit-entry:nth-child(even),
-  .shell .links-card > div:nth-child(even of div:has(> a)),
-  .shell .budget-months > .budget-month:nth-child(even) > summary,
-  .shell .budget-entry-list > div:nth-child(even):not(.budget-entry-total),
-  .shell .traveler-pack-card .pack-list > label:nth-child(even):not(:hover) {
-    background-color: var(--row-light);
-  }
-  .shell .modal .traveler-list .traveler-item:nth-child(odd) { background-color: #34354e; }
   .shell .payer-lists .expenses > .expense,
   .shell .audit-list > .audit-entry,
   .shell .budget-entry-list > div { padding-inline: 8px; }
   .shell .payer-lists .expenses > .expense:hover,
   .shell .traveler-pack-card .pack-list > label:hover { background-color: var(--app-selected); }
 
-  .shell .unified-itinerary .unified-day:nth-child(even) {
-    --row-dark: #33344e;
-    --row-light: #373852;
-    background-color: var(--row-dark);
-  }
-  .shell .unified-itinerary .unified-day:nth-child(even):not(.today) > header {
-    background-color: #41425e;
-  }
   .shell .unified-itinerary .unified-day-items { padding-inline: 0; }
-  .shell .unified-itinerary .unified-day-items > .agenda-item {
-    padding-inline: 12px;
-    background-color: var(--row-dark);
-  }
-  .shell .unified-itinerary .unified-day-items > .agenda-item:nth-child(even) {
-    background-color: var(--row-light);
-  }
+  .shell .unified-itinerary .unified-day-items > .agenda-item { padding-inline: 12px; }
   .shell .unified-itinerary .unified-day-items > .itinerary-open-day { padding-inline: 12px; }
 }
 
@@ -643,13 +617,14 @@
 .location-fields button:hover { background: var(--app-surface-raised); }
 .location-fields button:focus-visible { outline: 2px solid currentColor; }
 
-/* Keep the existing row stripes, with an inset border that doesn't shift content. */
+/* Mark today's activity without moving the row contents. */
 @media screen {
   .shell [data-today="true"],
   .shell .unified-itinerary .unified-day.today .agenda-item {
     --today-edge: color-mix(in srgb, var(--app-accent) 55%, var(--app-border));
     box-shadow: inset 3px 0 var(--app-accent), inset 0 0 0 1px var(--today-edge);
   }
+  .shell .audit-entry[data-today="true"] { box-shadow: inset 3px 0 var(--app-accent); }
   .shell .today-label {
     color: var(--app-accent);
     font-size: 12px;
