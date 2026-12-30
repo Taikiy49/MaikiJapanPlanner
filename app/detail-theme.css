@@ -446,7 +446,9 @@
     --row-light: #34354e;
   }
 
-  .shell .dashboard-list > li:nth-child(even) > .dashboard-entry:not(:hover, :focus-visible),
+  .dashboard-booking-group:nth-child(even) { background-color: rgb(255 255 255 / 1.5%); }
+
+  .shell .dashboard-list > li:nth-child(even) > .dashboard-entry:not(.dashboard-booking, :hover, :focus-visible),
   .shell .dashboard-balance-rows > .settlement:nth-child(even),
   .shell .payer-lists .expenses > .expense:nth-child(even of .expense),
   .shell .audit-list > .audit-entry:nth-child(even),
