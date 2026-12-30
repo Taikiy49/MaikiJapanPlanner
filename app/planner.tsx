@@ -969,11 +969,16 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           question,
-          context: { tripName, timezone, today: todayKey, people: people.map((p) => p.name), plans, reservations, expenses, packing: { total: packing.length, packed: packed.length } },
+          context: { tripName, timezone, today: todayKey, people: people.map((p) => p.name), plans, reservations: reservations.map(r => ({ ...r, confirmation: r.confirmation?.trim() ? "Recorded" : "" })), expenses,
+            packing: { total: packing.length, packed: packed.length, remaining: packing.filter(item => !packed.includes(item.id)).map(item => item.text) } },
         }),
       });
+      if (response.status === 401 || response.status === 403) {
+        setAiAnswer("Refresh Miaki and sign in again to ask a question.");
+        return;
+      }
       const data = await response.json();
-      setAiAnswer(data.text || "Miaki couldn’t answer right now. Please try again.");
+      setAiAnswer(data.text || data.error || "No answer received. Please try again.");
     } catch {
       setAiAnswer("Couldn’t reach Miaki. Check your connection and try again.");
     } finally {
