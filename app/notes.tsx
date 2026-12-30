@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CloudCheck, CloudOff, Copy, NotebookPen, Pencil, Plus } from "lucide-react";
+import { Check, CloudCheck, CloudOff, Copy, Link2, NotebookPen, Pencil, Plus } from "lucide-react";
 import styles from "./notes.module.css";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -13,7 +13,17 @@ function subscribe(callback: () => void) {
   };
 }
 
-export default function Notes({ tripId, value, onChange, syncStatus }: {
+function noteParts(text: string) {
+  return text.split(/(https?:\/\/[^\s<>"']+)/gi).map((part, i) => {
+    if (i % 2 === 0) return { text: part };
+    const url = part.replace(/[.,!?;:]+$/, "");
+    return URL.canParse(url) ? { text: part, url } : { text: part };
+  });
+}
+
+export default function Notes({ tripId, value, onChange, syncStatus, query = "", clearSearch }: {
+  query?: string;
+  clearSearch?: () => void;
   tripId: string;
   value: string;
   onChange: (value: string) => void;
@@ -38,6 +48,7 @@ export default function Notes({ tripId, value, onChange, syncStatus }: {
 
   const sharedUnavailable = /unavailable|failed|error|not saved|offline/i.test(syncStatus);
   const [editing, setEditing] = useState(false);
+  const [linksOnly, setLinksOnly] = useState(false);
   const [adding, setAdding] = useState(false);
   const [feedback, setFeedback] = useState("");
   const action = useRef<HTMLButtonElement>(null);
@@ -49,11 +60,22 @@ export default function Notes({ tripId, value, onChange, syncStatus }: {
   const cursor = useRef(0);
   const editor = useRef<HTMLTextAreaElement>(null);
   const notes = [...value.matchAll(/[^\r\n]+(?:\r?\n(?![ \t]*\r?\n)[^\r\n]+)*/g)].filter(m => m[0].trim());
+  const keywords = query.toLowerCase().trim().split(/\s+/);
+  const rows = notes.map((note, index) => ({ note, index, parts: noteParts(note[0]) }));
+  const linkedCount = rows.filter(row => row.parts.some(part => part.url)).length;
+  const canFilter = linkedCount > 0 && linkedCount < rows.length;
+  const visible = rows.filter(({ note, parts }) =>
+    (!linksOnly || !canFilter || parts.some(part => part.url)) &&
+    keywords.every(word => note[0].toLowerCase().includes(word)));
   const text = adding && value.trim() ? value + "\n\n" : value;
   const saved = /^(Saved|Updated)/.test(syncStatus);
 
   function edit(position?: number) {
     setFeedback("");
+    if (position === undefined) {
+      setLinksOnly(false);
+      if (query) clearSearch?.();
+    }
     cursor.current = position ?? value.length + 2;
     setAdding(position === undefined);
     setEditing(true);
@@ -70,7 +92,7 @@ export default function Notes({ tripId, value, onChange, syncStatus }: {
   function finish() {
     setEditing(false);
     setAdding(false);
-    requestAnimationFrame(() => action.current?.focus());
+    action.current?.focus();
   }
 
   return <section className="page trip-notes-page" aria-label="Trip notes">
@@ -91,8 +113,14 @@ export default function Notes({ tripId, value, onChange, syncStatus }: {
         <p>A browser draft differs from these notes. Restoring it replaces the editor text.</p>
         <button className="soft" onClick={() => { setAdding(false); update(draft); }}>Restore browser draft</button>
       </div>}
+      {!editing && (canFilter || query.trim()) && <div className={styles.filter}>
+        <span role="status">{visible.length} {visible.length === 1 ? "note" : "notes"}</span>
+        {canFilter && <button type="button" aria-pressed={linksOnly} onClick={() => setLinksOnly(!linksOnly)}>
+          <Link2 size={16} aria-hidden="true"/>With links
+        </button>}
+      </div>}
       {editing ? <div className={styles.editor}>
-        <textarea id="trip-notes-editor" ref={editor} aria-label="Trip notes" name="tripNotes" value={text}
+        <textarea className={styles["mobile-resize-none"]} id="trip-notes-editor" ref={editor} aria-label="Trip notes" name="tripNotes" value={text}
           onChange={event => { setAdding(false); update(event.target.value); }}
           onKeyDown={event => {
             if (!event.nativeEvent.isComposing && (event.key === "Escape" || (event.key === "Enter" && (event.metaKey || event.ctrlKey)))) {
@@ -102,14 +130,11 @@ export default function Notes({ tripId, value, onChange, syncStatus }: {
           }}
           aria-describedby="notes-help" placeholder="Write a reminder or paste a link…" rows={8}/>
         <small id="notes-help">Leave a blank line between notes. Changes save automatically.</small>
-      </div> : notes.length ? <ul className={styles.list}>
-        {notes.map((note, i) => <li key={note.index}>
-          <div className={styles.body}>{note[0].split(/(https?:\/\/[^\s<>"']+)/gi).map((part, j) => {
-            if (j % 2 === 0) return part;
-            const url = part.replace(/[.,!?;:]+$/, "");
-            if (!URL.canParse(url)) return part;
-            return <span key={j}><a href={url} target="_blank" rel="noopener noreferrer">{url}</a>{part.slice(url.length)}</span>;
-          })}</div>
+      </div> : visible.length ? <ul className={styles.list}>
+        {visible.map(({ note, index: i, parts }) => <li key={note.index}>
+          <div className={styles.body}>{parts.map(({ text, url }, j) =>
+            url ? <span key={j}><a href={url} target="_blank" rel="noopener noreferrer">{url}</a>{text.slice(url.length)}</span> : text
+          )}</div>
           <div className={styles.tools}>
             <button type="button" aria-label={`Copy note ${i+1}`} title="Copy note" onClick={async () => {
               try {
@@ -120,7 +145,10 @@ export default function Notes({ tripId, value, onChange, syncStatus }: {
             <button type="button" aria-label={`Edit note ${i+1}`} title="Edit note" onClick={() => edit(note.index)}><Pencil size={16}/></button>
           </div>
         </li>)}
-      </ul> : <button type="button" className={styles.empty} onClick={() => edit()}>Write a reminder or paste a link…</button>}
+      </ul> : query.trim() ? <div className={styles.noMatches} role="status">
+        No matching notes.
+        <button type="button" onClick={() => { setLinksOnly(false); clearSearch?.(); }}>Clear filters</button>
+      </div> : <button type="button" className={styles.empty} onClick={() => edit()}>Write a reminder or paste a link…</button>}
       <div role="status" className={feedback.endsWith("copied") ? "sr-only" : styles.notice}>{feedback}</div>
     </div>
   </section>;

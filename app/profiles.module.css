@@ -124,3 +124,13 @@
   .profiles .row dd { grid-template-columns: minmax(0, 1fr) 44px; }
   .profiles .copy { width: 44px; height: 44px; }
 }
+.profiles .row dd.missingAction { display: flex; justify-content: flex-end; padding-right: 0; }
+.profiles .warning { grid-column: 1 / -1; margin: 6px 0 0; color: var(--app-danger); font-size: 14px; }
+.profiles :is(input,button):focus-visible { outline: 2px solid var(--app-accent); outline-offset: 1px; }
+@container (max-width: 450px) {
+  .profiles .row:has(.missingAction) { grid-template-columns: minmax(0,1fr) auto; padding-block: 4px; }
+  .profiles .row:has(.missingAction) dt { padding-right: 6px; }
+}
+.profiles form :is(h4, .warning) { font-weight: 600; }
+.profiles .actions button[type=submit]:enabled { background: var(--app-accent); color: var(--app-bg); }
+.profiles .actions button[type=submit]:enabled:hover { background: #dad8ff; }

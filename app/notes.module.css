@@ -11,7 +11,7 @@
   gap: 7px;
 }
 .head {
-  background: var(--app-input);
+  background: var(--app-surface-raised);
   padding: 11px 18px;
   border-bottom: 1px solid var(--app-border);
   gap: 18px;
@@ -30,7 +30,7 @@
 .list li + li { border-top: 1px solid var(--app-border); }
 .body {
   white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.65;
-  color: var(--app-text); padding-block: 5px; min-width: 0; max-width: 85ch;
+  color: var(--app-text); padding-block: 5px; min-width: 0; max-width: 75ch;
 }
 .body a { color: var(--app-accent); text-decoration: underline; text-underline-offset: 3px; font-size: .92em; }
 .tools { margin-left: auto; flex: none; gap: 2px; }
@@ -43,7 +43,7 @@
 .paper .editor textarea {
   display: block; width: 100%; background: transparent; color: var(--app-text);
   font: inherit; font-size: 16px; line-height: 1.65; padding: 6px; border: 0;
-  min-height: 200px; max-height: 60dvh; field-sizing: content; resize: vertical;
+  min-height: 220px; max-height: 60dvh; field-sizing: content; resize: vertical;
 }
 .editor small, .notice, .empty { color: var(--app-muted); font-size: 13px; }
 .editor small { display: block; margin-top: 12px; }
@@ -66,6 +66,22 @@
   .tools { gap: 8px; }
   .tools button { width: 44px; height: 44px; }
   .editor { padding: 10px; }
-  .paper .editor textarea { padding: 4px; line-height: 1.5; }
+  .paper .editor textarea.mobile-resize-none { padding: 4px; line-height: 1.5; resize: none; }
   .editor small { margin: 8px 4px 4px; }
+}
+
+.paper { width: 100%; max-width: 1040px; margin-inline: auto; }
+.filter, .filter button, .noMatches {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px; color: var(--app-muted);
+}
+.filter { justify-content: space-between; padding: 4px 14px; border-bottom: 1px solid var(--app-border); min-height: 44px; }
+.filter button, .noMatches button { border-radius: 8px; min-height: 36px; padding: 0 10px; color: var(--app-accent); font-weight: 600; }
+.filter button[aria-pressed=true], .filter button:hover, .noMatches button:hover { background: var(--app-selected); color: var(--app-text); }
+.filter button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--app-accent); }
+.noMatches { justify-content: center; flex-wrap: wrap; padding: 20px 12px; }
+.paper :is(a,button,textarea):focus-visible { outline: 2px solid var(--app-accent); outline-offset: -2px; }
+@media (pointer: coarse) {
+  .filter button, .noMatches button, .head button { min-height: 44px; }
+  .tools button { width: 44px; height: 44px; }
 }

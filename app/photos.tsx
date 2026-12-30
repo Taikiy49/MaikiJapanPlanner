@@ -133,16 +133,16 @@ export default function Photos({
           <h1 className="sr-only">Photos</h1>
           <p>Stored in this browser on this device.</p>
         </div>
-        <form onSubmit={createAlbum} className="photos-create">
+        <form noValidate onSubmit={createAlbum} className="photos-create">
           <input aria-label="New album name" placeholder="New album name" value={albumName} onChange={(event) => setAlbumName(event.target.value)} maxLength={80} required />
           <button className="primary" disabled={busy || !albumName.trim()}><FolderPlus size={18} aria-hidden="true" /> Create album</button>
         </form>
       </header>
       <section className="card photos-album" aria-label="Photo album">
         <div className="photos-toolbar">
-          <label>
+          <label htmlFor="photos-album">
             Album
-            <Dropdown label="Album" options={albums.map(a => ({ value: a.id, label: a.name }))} placeholder="No albums yet" value={albumId ?? ""} disabled={!albums.length || busy} onValueChange={id => { setSelectedId(id); setError(""); setStatus(""); }} />
+            <Dropdown id="photos-album" label="Album" options={albums.map(a => ({ value: a.id, label: a.name }))} placeholder="No albums yet" value={albumId ?? ""} disabled={!albums.length || busy} onValueChange={id => { setSelectedId(id); setError(""); setStatus(""); }} />
           </label>
           <input ref={picker} type="file" accept="image/*" multiple hidden onChange={(event) => {
             const files = Array.from(event.currentTarget.files ?? []);

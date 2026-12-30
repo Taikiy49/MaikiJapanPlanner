@@ -1,0 +1,208 @@
+/* Shared controls for the trip workspace, using the existing twilight palette. */
+@media screen {
+  .skip-navigation {
+    position: fixed; z-index: 300; left: 8px; top: 8px; transform: translateY(-160%);
+    color: var(--app-bg); background: var(--app-accent); padding: 12px; border-radius: 8px;
+  }
+  .skip-navigation:focus { transform: none; }
+  .shell .unified-itinerary .unified-day.today .agenda-item { box-shadow: inset 3px 0 var(--app-accent); }
+  .planner-loading {
+    min-height: 100dvh; display: grid; align-content: center; justify-items: center;
+    gap: 16px; color: var(--app-muted); font: 500 16px system-ui, sans-serif;
+    background: url('/clouds.svg') bottom center / max(720px,100%) auto no-repeat, var(--app-input);
+  }
+  .planner-loading svg { color: #ffceb5; }
+  .planner-loading button, .sync-warning button, .shell .toast button {
+    min-height: 40px; padding-inline: 12px; border: none; border-radius: 8px;
+    color: var(--app-bg); background: var(--app-accent); font: 600 14px system-ui; cursor: pointer;
+  }
+  .sync-warning, .shell .toast {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font: 500 14px/1.4 system-ui, sans-serif;
+  }
+  .sync-warning { padding: 8px; color: var(--app-danger); background: #452632; }
+  .shell .toast { padding: 10px 14px; z-index: 200; }
+  .shell .toast button { pointer-events: auto; }
+  .shell .workspace > header .search kbd {
+    white-space: nowrap; font: 500 12px system-ui; padding: 2px 6px;
+    border: 1px solid var(--app-border); border-radius: 5px;
+  }
+  .shell .workspace > header .search:focus-within { box-shadow: 0 0 0 1px var(--app-accent); }
+  .shell .workspace > header .search:focus-within kbd { display: none; }
+  .shell .workspace > header :is(.search, .trip-menu summary, .sidebar-toggle, .history-controls) { border-radius: 10px; }
+  .shell .workspace > header > .primary, .shell .card.spending-summary > button.soft,
+  .shell .modal form button.primary.confirm-save:enabled {
+    background-color: var(--app-accent); color: var(--app-bg); border-color: transparent;
+    font: 600 14px system-ui, sans-serif; border-radius: 10px;
+  }
+  .shell .workspace > header > .primary:hover, .shell .card.spending-summary > button.soft:hover,
+  .shell .modal form button.primary.confirm-save:enabled:hover { background-color: #dbd9ff; }
+  .shell .modal form button.primary.confirm-save:enabled { font-size: 15px; min-height: 46px; }
+  .shell .modal > h2 {
+    font: 650 21px/1.35 system-ui, sans-serif; margin: 0 44px 20px 0; letter-spacing: -.02em;
+  }
+  .shell .modal > .close { width: 44px; height: 44px; top: 10px; right: 10px; border-radius: 10px; background: transparent; color: var(--app-muted); }
+  .shell .modal > .close:hover { background: var(--app-selected); }
+  .shell .modal > form :is(label, legend) { font: 550 14px/1.4 system-ui, sans-serif; color: var(--app-muted); }
+  .shell .modal > form :is(input:not([type=checkbox]),textarea,.miaki-select) {
+    min-width: 0; min-height: 44px; margin-block: 0; font: 400 16px/1.4 system-ui, sans-serif;
+    background: var(--app-input); color: var(--app-text); border-radius: 10px;
+  }
+  .shell .modal > form input[type=checkbox]:checked { accent-color: var(--app-accent); }
+  .shell .workspace > .page:is(.overview-dashboard,.expense-page,.unified-itinerary) {
+    max-width: 1360px; margin-inline: auto;
+  }
+  .shell :is(.dashboard-panel-header h2, .dashboard-entry-copy b, .dashboard-shortcut b, .dashboard-booking-group h3,
+    .agenda-item h3, .payer-lists .expense b, .payer-lists .expense > strong, .payer-lists .expenses h2 strong) {
+    font-family: system-ui, sans-serif; font-weight: 600; letter-spacing: -.012em;
+  }
+  .shell :is(.dashboard-entry-copy small,.dashboard-date,.dashboard-entry-end,.agenda-time,.expense-page) {
+    font-variant-numeric: tabular-nums;
+  }
+  .dashboard-columns:not(:has(#dashboard-schedule-heading)) { grid-template-columns: 1fr; }
+  .shell .dashboard-panel .first-plan { margin: 12px; }
+  .shell .dashboard-panel .pending-link { width: 100%; padding-inline: 14px; min-height: 44px; border-top: 1px solid var(--app-border); border-radius: 0; }
+  .quick-resources > :is(button,a) {
+    padding: 10px 14px; width: 100%; min-height: 46px;
+    border: 0; background: transparent; color: var(--app-text); font: 500 14px system-ui;
+    text-decoration: none; display: flex; align-items: center; gap: 10px;
+    text-align: left; overflow-wrap: anywhere; cursor: pointer;
+  }
+  .quick-resources > :is(button,a):hover { background: var(--app-selected); }
+  .quick-resources > :is(button,a) + :is(button,a) { border-top: 1px solid var(--app-border); }
+  .quick-resources svg { flex: none; color: var(--app-accent); }
+  .quick-resources > :is(button,a) svg:last-child { margin-left: auto; }
+  .dashboard-panel { overflow: clip; }
+  .shell .dashboard-panel .dashboard-action { font: 550 14px system-ui, sans-serif; }
+  .shell .dashboard-entry-today[data-today=true] { box-shadow: inset 3px 0 var(--app-accent); }
+  .shell .dashboard-entry-today strong { margin-right: 2px; }
+
+  /* Keep the day switcher easy to reach while scrolling a long trip. */
+  .shell .itinerary-view-toolbar {
+    display: flex; justify-content: flex-start; gap: 8px; align-items: center; flex-wrap: wrap;
+    position: sticky; top: 60px; z-index: 3;
+    padding-block: 7px; background: var(--app-input); margin-bottom: 6px;
+  }
+  .shell .unified-itinerary .agenda-summary { margin-bottom: 0; border-bottom: 0; padding-bottom: 4px; }
+  .shell .unified-day { scroll-margin-top: 124px; }
+  .shell .unified-day:focus-visible { outline: 2px solid var(--app-accent); outline-offset: -2px; }
+  .shell .day-picker,.shell .itinerary-view-switch button,.shell .itinerary-board-controls button {
+    display: inline-flex; justify-content: center; align-items: center;
+    font: 550 14px system-ui; cursor: pointer; color: var(--app-muted);
+    background: transparent; border: none; min-height: 38px; border-radius: 8px; gap: 6px;
+  }
+  .shell .itinerary-view-switch { display: flex; padding: 3px; background: var(--app-surface); border: 1px solid var(--app-border); border-radius: 11px; }
+  .shell .itinerary-view-switch button[aria-pressed=true] { background: var(--app-selected); color: var(--app-text); }
+  .shell .day-picker {
+    position: relative; margin-left: auto; padding-inline: 12px; min-height: 46px;
+    color: var(--app-accent); background: var(--app-surface); border: 1px solid var(--app-border); border-radius: 10px;
+  }
+  .day-picker select { position: absolute; inset: 0; opacity: 0; height: 100%; width: 100%; cursor: pointer; font-size: 16px; }
+  .day-picker:focus-within { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+  .shell .unified-itinerary .unified-day > header > .copy-detail + button { margin-left: 0; }
+  .shell .unified-itinerary .copy-detail {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 36px; height: 36px; border: none; border-radius: 8px; color: var(--app-accent); background: transparent; cursor: pointer;
+  }
+  .shell .unified-itinerary .agenda-copy small.booking-code {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 0 5px; overflow-wrap: anywhere;
+  }
+  .booking-code b { font: 550 14px system-ui; user-select: all; }
+  .shell .unified-itinerary .agenda-copy .itinerary-entry-note { max-width: 78ch; line-height: 1.55; overflow-wrap: anywhere; }
+  .shell .unified-itinerary .copy-detail:hover, .shell .day-picker:hover, .shell .itinerary-view-switch button:hover { background: var(--app-selected); }
+  .result-line, .expense-tools {
+    display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap;
+    margin-block: 0 12px; color: var(--app-muted); font: 450 14px system-ui, sans-serif;
+  }
+  .expense-tools { margin-top: 12px; }
+  .expense-tools button,.result-line button,.shell .expense-page .expense > button.pending-amount {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 38px;
+    padding: 6px; border: none; background: transparent; color: var(--app-accent);
+    font: 550 14px system-ui; cursor: pointer; border-radius: 8px;
+  }
+  .shell .expense-tools .miaki-select { width: auto; min-width: 160px; max-width: 100%; gap: 12px; border-radius: 9px; }
+  .expense-tools .export-csv { margin-left: auto; justify-content: center; }
+  .shell .expense-page .expense > button.pending-amount { width: auto; height: auto; color: var(--trip-amber); }
+  .shell .expense-tools button:hover,.result-line button:hover,.shell .expense-page .expense > button.pending-amount:hover { background: var(--app-selected); }
+  .shell .expense-page .card.expenses > p,.no-matches { color: var(--app-muted); font-size: 15px; padding-block: 14px; text-align: center; }
+  .shell .expense-page .expenses > .expense > div { overflow-wrap: anywhere; }
+  .shell .expense-page .expenses > .expense > button[aria-label^="Delete "]:enabled { color: var(--app-muted); }
+  .shell .expense-page .expenses > .expense > button[aria-label^="Delete "]:enabled:hover { color: var(--app-danger); }
+}
+@media screen and (min-width: 901px) {
+  .shell .trip-overview {
+    display: grid; grid-template-columns: minmax(210px, 1.1fr) minmax(0, 3fr); align-items: stretch;
+    background: var(--app-surface); border-radius: 16px; overflow: clip; border: 1px solid var(--app-border);
+  }
+  .shell .trip-skyline {
+    display: grid; align-content: center; gap: 5px; min-height: 100px; padding: 18px 16px;
+    background: linear-gradient(90deg,var(--app-surface-raised) 10%,#3c3d59ed 45%,#3c3d5970),
+      url('/clouds.svg') right center / auto 120% no-repeat, #625e94;
+  }
+  .trip-skyline h1 { font: 600 clamp(17px,1.45vw,22px)/1.25 system-ui; margin: 0; letter-spacing: -.025em; text-wrap: balance; }
+  .trip-skyline span { font: 450 14px system-ui; color: #eeeafc; }
+  .shell .trip-overview .dashboard-shortcuts { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0; }
+  .shell .trip-overview .dashboard-shortcut {
+    grid-template-columns: 20px 1fr; align-content: center; gap: 6px 8px;
+    border: none; border-radius: 0; padding: 12px clamp(10px,1.55vw,24px);
+  }
+  .shell .trip-overview .dashboard-shortcut + .dashboard-shortcut { border-left: 1px solid var(--app-border); }
+  .shell .trip-overview .dashboard-shortcut :is(small,svg:last-child) { display: none; }
+  .shell .trip-overview .dashboard-shortcut b { font-size: 14px; color: var(--app-muted); font-weight: 500; }
+  .shell .trip-overview .shortcut-value { display: block; grid-column: 1/-1; font: 600 clamp(17px,1.35vw,21px) system-ui; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .shell .dashboard-panel-header { min-height: 54px; padding-inline: 16px; }
+  .shell .dashboard-panel-header h2 { font-size: 17px; }
+  .shell .dashboard-entry { padding: 11px 16px; gap: 14px; }
+  .shell .dashboard-entry-copy b,.shell .unified-day-items .agenda-copy h3 { font-size: 15px; }
+  .shell .dashboard-entry-copy small,.shell .dashboard-date,.shell .dashboard-entry-end { font-size: 14px; }
+  .shell .dashboard-booking-group h3 { font: 600 15px system-ui; padding: 15px 16px 4px; }
+  .shell .unified-itinerary .agenda-summary > button { display: none; }
+  .shell .expense-page .expenses > .expense { min-height: 55px; }
+  .shell .expense-page .expenses > .expense b { font-size: 15px; font-weight: 500; }
+  .shell .expense-page .spending-summary { padding-block: 16px; }
+}
+@media screen and (max-width: 900px) {
+  .shell .workspace > header .search kbd, .shell .unified-itinerary .agenda-summary > button { display: none; }
+  .shell .workspace > header > .primary { border-radius: 50%; border-color: var(--app-input); }
+  .shell .itinerary-view-toolbar { top: var(--phone-top); gap: 5px; }
+  .shell .unified-day { scroll-margin-top: 70px; }
+  .shell .itinerary-view-switch button,.shell .itinerary-board-controls button,.shell .expense-tools button,
+  .shell .unified-itinerary .copy-detail,.shell .expense-page .expense > button.pending-amount { min-height: 44px; }
+  .shell .unified-itinerary .copy-detail,.shell .expense-tools .export-csv { width: 44px; }
+  .shell .unified-itinerary .unified-day > header { gap: 2px; }
+  .shell .unified-itinerary .unified-day > header p { margin-left: 5px; }
+  .shell .unified-itinerary .unified-day > header > button { padding-inline: 4px; }
+  .shell .expense-tools { gap: 4px; }
+  .shell .expense-tools .export-csv span { display: none; }
+  .shell .expense-tools .miaki-select { min-width: 0; }
+  .shell .expense-tools > span { flex: 1; min-width: 65px; font-size: 13px; text-align: center; }
+  .shell .day-picker { padding-inline: 10px; min-height: 50px; }
+}
+@media screen and (max-width: 560px) {
+  .shell .itinerary-view-switch { flex: 0 0 auto; }
+  .shell .itinerary-view-switch button { padding: 0 12px; }
+  .shell .itinerary-view-switch button svg { width: 19px; height: 19px; }
+  .shell .itinerary-board-controls { gap: 0; }
+  .shell .itinerary-board-controls button { width: 38px; padding: 0; }
+  .shell .day-picker { gap: 4px; font-size: 13px; padding-inline: 7px; }
+}
+@media print {
+  .copy-detail,.expense-tools,.result-line,.sync-warning,.quick-resources { display: none !important; }
+}
+@media screen and (max-width: 560px) { .shell .itinerary-view-switch button span { display: none; } }
+@media screen {
+  .shell .unified-day { container-type: inline-size; }
+  @container (max-width: 355px) {
+    .shell .unified-itinerary .unified-day.today > header p { display: none; }
+    .shell .unified-itinerary .unified-day.today > header em { margin-left: 6px; }
+  }
+}
+@media screen and (max-width: 360px) {
+  .shell .day-picker svg:first-child { display: none; }
+  .shell .itinerary-view-toolbar { gap: 3px; }
+  .shell .day-picker { padding-inline: 4px; }
+  .shell .expense-tools > span { min-width: 48px; }
+  .shell .expense-tools[data-filtered=false]:has(button:not(.export-csv)) > span { display: none; }
+  .shell .expense-tools[data-filtered=true] > span { order: 1; flex-basis: 100%; text-align: left; }
+  .shell .expense-tools .miaki-select { gap: 5px; padding-inline: 7px; }
+}

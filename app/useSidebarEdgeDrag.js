@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { SIDEBAR_DRAG_INTENT, sidebarDragDestination, sidebarDragIntent, sidebarDragOffset } from '@/lib/sidebarDrag';
 
 const idle = { offset: 0, dragging: false, active: false };
@@ -11,7 +11,7 @@ export default function useSidebarEdgeDrag({ open, onOpenChange, onDragEnd, meas
   const [preview, setPreview] = useState(idle);
   const [dimensions, setDimensions] = useState(/** @type {{ expandedWidth: number, collapsedWidth: number } | null} */ (null));
   const options = useRef({ open, onOpenChange, onDragEnd, measure, enabled });
-  options.current = { open, onOpenChange, onDragEnd, measure, enabled };
+  useLayoutEffect(() => { options.current = { open, onOpenChange, onDragEnd, measure, enabled }; });
   const gesture = useRef(null), frame = useRef(null), mounted = useRef(false), suppressClick = useRef(false);
 
   const resetPreview = useCallback(() => {

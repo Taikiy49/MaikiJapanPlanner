@@ -2,9 +2,9 @@
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: 20px 12px;
-  background: #0b1422;
-  color: #edf4ff;
+  padding: max(16px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+  background: var(--app-input);
+  color: var(--app-text);
   text-align: center;
 }
 
@@ -12,22 +12,22 @@
   width: min(100%, 390px);
   min-width: 0;
   overflow: hidden;
-  background: #132338;
-  border: 1px solid #2c425c;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: 20px;
-  padding-bottom: 38px;
+  padding-bottom: 30px;
   box-shadow: 0 16px 48px #02091444;
 }
 
 .sky {
   display: block;
   width: 100%;
-  background: linear-gradient(#142942, #32628e);
+  background: linear-gradient(#37395b, #8e79a3);
 }
 
 .panel h1 {
   margin: 6px 0;
-  font-size: 36px;
+  font-size: clamp(32px, 4vw, 36px);
   font-weight: 750;
   line-height: 1.2;
   letter-spacing: -.04em;
@@ -36,8 +36,8 @@
 
 .panel p {
   margin: 0 16px;
-  color: #bccce0;
-  font-size: 15px;
+  color: var(--app-muted);
+  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -51,7 +51,7 @@
 }
 
 .google:focus-within {
-  outline: 3px solid #88c4ff;
+  outline: 3px solid var(--app-accent);
   outline-offset: 4px;
   border-radius: 5px;
 }
@@ -60,17 +60,16 @@
   margin-top: 18px;
 }
 
-@media screen and (max-width: 900px) {
-  .screen {
-    background: var(--app-input);
-    color: var(--app-text);
-    padding-block: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom));
-  }
-  .panel { background: var(--app-surface); border-color: var(--app-border); padding-bottom: 30px; }
-  .sky { background: linear-gradient(#37395b, #8e79a3); }
-  .sky path:nth-last-child(3) { fill: #817aab; }
-  .sky path:nth-last-child(2) { fill: #54537b; }
-  .sky path:last-child { fill: var(--app-surface); }
-  .panel p { color: var(--app-muted); font-size: 16px; }
-  .panel h1 { font-size: 32px; }
+.google:empty:has(~ .retry) { display: none; }
+
+.panel .retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-accent);
+  min-height: 44px;
+  padding-inline: 12px;
+  margin-top: 4px;
+  border-radius: 8px;
 }
+.retry:focus-visible { outline: 2px solid var(--app-accent); }

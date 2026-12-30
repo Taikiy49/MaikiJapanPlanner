@@ -5,6 +5,7 @@ import "./workspace.css";
 import "./detail-theme.css";
 import "./mobile.css";
 import "./mobile-details.css";
+import "./planner-tools.css";
 
 export const viewport: Viewport = {
   width: "device-width",
