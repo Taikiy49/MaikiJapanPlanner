@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import useSidebarEdgeDrag from "./useSidebarEdgeDrag";
 import Budget from "./budget";
+import packUI from "./packing.module.css";
 import Notes from "./notes";
 import "./dashboard.css";
 import { itineraryDates, zonedDateKey } from "@/lib/itinerary";
@@ -353,6 +354,7 @@ export default function Home() {
     [tripLinks, setTripLinks] = useState<TripLink[]>([]),
     [tripNotes, setTripNotes] = useState(""),
     [packing, setPacking] = useState<PackingItem[]>([]),
+    [packFilter, setPackFilter] = useState("All"),
     [packed, setPacked] = useState<string[]>([]),
     [auditLog, setAuditLog] = useState<AuditEntry[]>([]),
     [budget, setBudget] = useState<BudgetData>(emptyBudget),
@@ -971,6 +973,7 @@ export default function Home() {
     const f = new FormData(e.currentTarget);
     const item = String(f.get("item")).trim();
     if (!item) return;
+    if (editing?.type !== "packing" && packFilter === "Packed") setPackFilter("All");
     setPacking((items) => editing?.type === "packing" ? items.map((entry) => entry.id === editing.item.id ? { ...entry, text: item, ownerId: Number(f.get("ownerId")) } : entry) : [...items, { id: `pack-${Date.now()}`, text: item, ownerId: Number(f.get("ownerId")) }]);
     logActivity("Packing", editing?.type === "packing" ? "Updated" : "Added", item);
     setModal(null);
@@ -1635,44 +1638,47 @@ export default function Home() {
           </div>
         )}
         {tab === "Packing" && (
-          <div className="page">
-            <div className="packing-overview">
-              <section className="pack-status">
-                <h2>
-                  {Math.round((packed.length / packing.length) * 100) || 0}%
-                  packed
-                </h2>
-                <p>
-                  {packing.length - packed.length} things left. You’ve got this!
-                </p>
-                <Progress n={(packed.length / packing.length) * 100} />
-                <button className="pack-add" onClick={() => setModal("packing")}><CirclePlus size={16} /> Add packing item</button>
-              </section>
-            </div>
-            <section className="traveler-packing-grid">
+          <div className={`page ${packUI.page}`}>
+            <header className={packUI.toolbar}>
+              <div>
+                <h2>Packing list</h2>
+                <span aria-live="polite">{packed.length} of {packing.length} packed</span>
+              </div>
+              <div className={packUI.filters} role="group" aria-label="Filter packing list">
+                {["All", "To pack", "Packed"].map(filter => (
+                  <button key={filter} aria-pressed={packFilter === filter} onClick={() => setPackFilter(filter)}>
+                    {filter} <span>{filter === "All" ? packing.length : filter === "Packed" ? packed.length : packing.length - packed.length}</span>
+                  </button>
+                ))}
+              </div>
+              {!!people.length && <button className={packUI.add} onClick={() => setModal("packing")}><Plus size={18} /> Add item</button>}
+            </header>
+            <section className={packUI.grid}>
               {!people.length && <section className="card packing-no-travelers"><Users size={28} /><h3>Add travelers first</h3><p>Each packing item belongs to someone on this trip.</p><button className="soft" onClick={() => setModal("person")}>Add a traveler</button></section>}
               {[...people.map((person) => ({ id: person.id, name: person.name, person })), ...(packing.some((item) => !people.some((person) => person.id === item.ownerId)) ? [{ id: 0, name: "Unassigned", person: null }] : [])].map((owner) => {
                 const items = packing.filter((item) => owner.id === 0 ? !people.some((person) => person.id === item.ownerId) : item.ownerId === owner.id);
                 const completed = items.filter((item) => packed.includes(item.id)).length;
+                const visible = items.filter(item => packFilter === "All" || packed.includes(item.id) === (packFilter === "Packed"));
+                const percent = items.length ? Math.round(completed / items.length * 100) : 0;
                 return (
-                  <section className="card traveler-pack-card" key={owner.id}>
+                  <section className={packUI.list} key={owner.id}>
                     <header>
-                      {owner.person ? <Avatar p={owner.person} /> : <i className="unassigned-avatar">?</i>}
+                      {owner.person ? <Avatar p={owner.person} /> : <Users size={24} />}
                       <div><h3>{owner.name}</h3><span>{completed} of {items.length} packed</span></div>
-                      <strong>{items.length ? Math.round((completed / items.length) * 100) : 0}%</strong>
-                      <Progress n={items.length ? (completed / items.length) * 100 : 0} />
+                      <strong>{percent}%</strong>
+                      <progress aria-label={owner.name + " packing progress"} value={completed} max={items.length || 1} />
                     </header>
-                    <div className="pack-list">
-                      {items.length ? items.map((item) => (
-                        <label className={packed.includes(item.id) ? "packed" : ""} key={item.id}>
-                          <input type="checkbox" checked={packed.includes(item.id)} onChange={() => setPacked((value) => value.includes(item.id) ? value.filter((id) => id !== item.id) : [...value, item.id])} />
+                    {visible.map(item => (
+                      <div className={packUI.row} key={item.id}>
+                        <label>
+                          <input type="checkbox" checked={packed.includes(item.id)} onChange={() => setPacked(value => value.includes(item.id) ? value.filter(id => id !== item.id) : [...value, item.id])} />
                           <span>{item.text}</span>
-                          <small>{packed.includes(item.id) ? "Packed" : "To pack"}</small>
-                          <button className="edit" aria-label={`Edit ${item.text}`} onClick={(event) => { event.preventDefault(); setEditing({ type: "packing", item }); setModal("packing"); }}><Pencil size={14} /></button>
-                          <button aria-label={`Remove ${item.text}`} onClick={(event) => { event.preventDefault(); setPacking((value) => value.filter((entry) => entry.id !== item.id)); setPacked((value) => value.filter((id) => id !== item.id)); }}><X size={16} aria-hidden="true" /></button>
                         </label>
-                      )) : <Empty text={`${owner.name} hasn’t added anything yet.`} />}
-                    </div>
+                        <button aria-label={`Edit ${item.text}`} onClick={() => { setEditing({ type: "packing", item }); setModal("packing"); }}><Pencil size={16} /></button>
+                        <button aria-label={`Remove ${item.text}`} onClick={() => { setPacking(value => value.filter(entry => entry.id !== item.id)); setPacked(value => value.filter(id => id !== item.id)); }}><Trash2 size={16} /></button>
+                      </div>
+                    ))}
+                    {!visible.length && <p>{!items.length ? "No items yet" : packFilter === "To pack" ? "All packed!" : "Nothing packed yet"}</p>}
                   </section>
                 );
               })}
@@ -1914,17 +1920,6 @@ function Title({
         {sub && <p>{sub}</p>}
       </div>
       {action}
-    </div>
-  );
-}
-function Progress({ n }: { n: number }) {
-  return (
-    <div className="progress">
-      <i
-        style={{
-          width: `${Math.min(100, Math.max(0, Number.isFinite(n) ? n : 0))}%`,
-        }}
-      />
     </div>
   );
 }
