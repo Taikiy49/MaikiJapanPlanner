@@ -448,7 +448,13 @@
 
   .dashboard-booking-group:nth-child(even) { background-color: rgb(255 255 255 / 1.5%); }
 
-  .shell .dashboard-list > li:nth-child(even) > .dashboard-entry:not(.dashboard-booking, :hover, :focus-visible),
+  .dashboard-panel[aria-labelledby="dashboard-schedule-heading"] > .dashboard-panel-header {
+    background-color: var(--app-input);
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+  }
+
+  .shell .dashboard-list > li:nth-child(even) > .dashboard-entry-today:not(:hover, :focus-visible),
   .shell .dashboard-balance-rows > .settlement:nth-child(even),
   .shell .payer-lists .expenses > .expense:nth-child(even of .expense),
   .shell .audit-list > .audit-entry:nth-child(even),
