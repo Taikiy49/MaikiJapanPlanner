@@ -683,3 +683,44 @@
     background-size: auto, 620px auto, auto;
   }
 }
+
+@media screen {
+  .shell .modal.expense-dialog { border-color: var(--app-border); }
+  .shell .modal.expense-dialog > h2 {
+    margin: 0 44px 22px 0;
+    line-height: 1.35;
+    font-family: inherit;
+    font-size: 21px;
+    font-weight: 650;
+    letter-spacing: -.02em;
+  }
+  .shell .modal.expense-dialog .close { top: 10px; right: 10px; background: transparent; color: var(--app-muted); width: 44px; height: 44px; }
+  .shell .modal.expense-dialog .close:hover { background: var(--app-selected); }
+  .shell .expense-dialog form.expense-form { gap: 16px; }
+  .shell .expense-dialog .expense-form :is(label, legend) { color: var(--app-muted); font-size: 14px; font-weight: 550; gap: 6px; }
+  .shell .expense-dialog .expense-form :is(input:not([type=checkbox]), .miaki-select) {
+    margin: 0; min-height: 44px; min-width: 0; width: 100%; padding: 9px 11px;
+    font: inherit; font-size: 16px; font-weight: 450; color: var(--app-text);
+    border: 1px solid var(--app-control-border); border-radius: 10px; background: var(--app-input);
+  }
+  .expense-form input[type=number] { appearance: textfield; font-variant-numeric: tabular-nums; }
+  .expense-form input::-webkit-inner-spin-button { appearance: none; }
+  .shell .modal .expense-form fieldset { border: 0; background: transparent; margin: 0; padding: 0; min-width: 0; }
+  .shell .expense-form legend { padding: 0; margin-bottom: 6px; }
+  .shell .expense-dialog .split-people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .shell .expense-dialog .expense-form .split-people label {
+    display: flex; align-items: center; min-height: 44px; padding: 8px 12px; gap: 10px;
+    background: var(--app-input); border: 1px solid var(--app-control-border);
+    color: var(--app-muted); border-radius: 10px; cursor: pointer; overflow-wrap: anywhere;
+  }
+  .shell .expense-dialog .expense-form .split-people label:has(:checked) {
+    color: var(--app-text); background: var(--app-selected); border-color: var(--app-accent); box-shadow: none;
+  }
+  .shell .expense-dialog .expense-form input[type=checkbox] {
+    flex: none; margin: 0; padding: 0; width: 18px; height: 18px; min-height: 0; accent-color: var(--app-accent);
+  }
+  .shell .expense-dialog .expense-form button.primary.confirm-save:enabled {
+    background: var(--app-accent); color: var(--app-bg); min-height: 46px; border-radius: 10px; font-size: 15px;
+  }
+  .shell .expense-dialog .expense-form button.primary.confirm-save:enabled:hover { background: #d8d6ff; }
+}

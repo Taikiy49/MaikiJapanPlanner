@@ -826,7 +826,7 @@ export default function Home() {
     ? {
         plan: editing ? ["UPDATE THE AGENDA", "Edit itinerary item", "Change the details without starting over."] : ["A NEW MEMORY", "Add to the itinerary", "Anything the group wants to remember."],
         person: ["", "Travelers", ""],
-        expense: editing?.type === "expense" ? ["UPDATE THE PURCHASE", "Edit expense", "Adjust the amount, payer, or split."] : ["SPLIT IT FAIRLY", "Add an expense", "Choose who paid and who shared it."],
+        expense: editing?.type === "expense" ? ["UPDATE THE PURCHASE", "Edit expense", ""] : ["SPLIT IT FAIRLY", "Add an expense", ""],
         reservation: ["KEEP IT TOGETHER", "Add a reservation", "Save the details the group will need later."],
         link: editing?.type === "link" ? ["KEEP IT CURRENT", "Edit useful link", "Update its label or destination."] : ["SAVE FOR LATER", "Add a useful link", "Keep tickets, maps, menus, and documents easy to find."],
         packing: editing?.type === "packing" ? ["UPDATE THE LIST", "Edit packing item", "Change the item or who is bringing it."] : ["PACK WITH PURPOSE", "Add a packing item", "One less thing to forget before you leave."],
@@ -927,7 +927,7 @@ export default function Home() {
         amount: f.get("amount") ? Number(f.get("amount")) : null,
         paidBy: Number(f.get("paidBy")),
         splitWith,
-        date: String(f.get("date")),
+        date: editing?.type === "expense" ? editing.item.date : zonedDateKey(new Date(), timezone),
         notes: String(f.get("notes") || "").trim(),
       };
     setExpenses((v) => editing?.type === "expense" ? v.map((item) => item.id === next.id ? next : item) : [next, ...v]);
@@ -1691,7 +1691,7 @@ export default function Home() {
           onKeyDown={(event) => { if (event.key === "Escape") setModal(null); }}
           onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(null); }}
         >
-          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <div className={modal === "expense" ? "modal expense-dialog" : "modal"} role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <button ref={modalClose} className="close" aria-label="Close dialog" onClick={() => setModal(null)}>
               <X size={19} />
             </button>
@@ -1809,27 +1809,13 @@ export default function Home() {
                 <button className="primary confirm-save" disabled={!people.length}><Luggage size={17} /> {editing?.type === "packing" ? "Save changes" : "Add to their list"}</button>
               </form>
             ) : (
-              <form key={editing?.type === "expense" ? editing.item.id : "new-expense"} onSubmit={addExpense}>
-                <Field
-                  name="name"
-                  label="What was it?"
-                  placeholder="e.g. Dinner"
-                  defaultValue={editing?.type === "expense" ? editing.item.name : ""}
-                />
+              <form className="expense-form" key={editing?.type === "expense" ? editing.item.id : "new-expense"} onSubmit={addExpense}>
                 <div className="formrow">
-                  <Field
-                    name="amount"
-                    label="Amount (USD)" required={false} placeholder="Add later"
-                    type="number"
-                    step="0.01"
-                    defaultValue={editing?.type === "expense" ? String(editing.item.amount ?? "") : ""}
-                  />
-                  <Field
-                    name="date"
-                    label="Date"
-                    type="date"
-                    defaultValue={editing?.type === "expense" ? editing.item.date : todayKey}
-                  />
+                  <Field name="name" label="Expense name" placeholder="e.g. Dinner"
+                    defaultValue={editing?.type === "expense" ? editing.item.name : ""} />
+                  <Field name="amount" label="Amount (USD)" required={false} placeholder="Add later"
+                    type="number" step="0.01"
+                    defaultValue={editing?.type === "expense" ? String(editing.item.amount ?? "") : ""} />
                 </div>
                 <div className="formrow">
                   <label>
@@ -1838,7 +1824,10 @@ export default function Home() {
                   </label>
                   <label>
                     Category
-                    <Dropdown name="category" defaultValue={editing?.type === "expense" ? editing.item.category : "Food"} options={["Food", "Transport", "Activities", "Stay", "Shopping", "Other"]} />
+                    <Dropdown name="category" defaultValue={editing?.type === "expense" ? editing.item.category : "Food"} options={Array.from(new Set([
+                      "Food", "Transport", "Activities", "Stay", "Shopping", "Other",
+                      ...(editing?.type === "expense" && editing.item.category ? [editing.item.category] : [])
+                    ]))} />
                   </label>
                 </div>
                 <fieldset>
@@ -1852,14 +1841,13 @@ export default function Home() {
                           value={p.id}
                           defaultChecked={editing?.type === "expense" ? editing.item.splitWith.includes(p.id) : true}
                         />
-                        <Avatar p={p} />
                         <span>{p.name}</span>
                       </label>
                     ))}
                   </div>
                 </fieldset>
-                <Field name="notes" label="Notes (optional)" required={false} placeholder="Anything useful to remember" defaultValue={editing?.type === "expense" ? editing.item.notes : ""} />
-                <button className="primary confirm-save">{editing?.type === "expense" ? "Save changes" : "Save & split expense"}</button>
+                <Field name="notes" label="Notes (optional)" required={false} placeholder="Add a note…" defaultValue={editing?.type === "expense" ? editing.item.notes : ""} />
+                <button className="primary confirm-save">{editing?.type === "expense" ? "Save changes" : "Add expense"}</button>
               </form>
             )}
           </div>
