@@ -23,7 +23,7 @@ type Expense = {
   id: number;
   name: string;
   category: string;
-  amount: number;
+  amount: number | null;
   paidBy: number;
   splitWith: number[];
   date: string;
@@ -309,11 +309,13 @@ function defaultPair(): Person[] {
 function ledger(people: Person[], expenses: Expense[]) {
   const balances = new Map(people.map((p) => [p.id, 0]));
   expenses.forEach((e) => {
+    const amount = e.amount;
+    if (amount == null) return;
     const ids = e.splitWith.filter((id) => balances.has(id));
     if (!ids.length || !balances.has(e.paidBy)) return;
-    balances.set(e.paidBy, (balances.get(e.paidBy) || 0) + e.amount);
+    balances.set(e.paidBy, (balances.get(e.paidBy) || 0) + amount);
     ids.forEach((id) =>
-      balances.set(id, (balances.get(id) || 0) - e.amount / ids.length),
+      balances.set(id, (balances.get(id) || 0) - amount / ids.length),
     );
   });
   const debtors = people
@@ -652,7 +654,7 @@ export default function Home() {
       return () => clearTimeout(t);
     }
   }, [toast]);
-  const spent = expenses.reduce((s, e) => s + e.amount, 0),
+  const spent = expenses.reduce((s, e) => s + (e.amount ?? 0), 0),
     accounts = useMemo(() => ledger(people, expenses), [people, expenses]),
     filtered = plans.filter((p) =>
       (p.title + p.place + p.type).toLowerCase().includes(query.toLowerCase()),
@@ -858,16 +860,16 @@ export default function Home() {
         id: editing?.type === "expense" ? editing.item.id : Date.now(),
         name: String(f.get("name")),
         category: String(f.get("category")),
-        amount: Number(f.get("amount")),
+        amount: f.get("amount") ? Number(f.get("amount")) : null,
         paidBy: Number(f.get("paidBy")),
         splitWith,
         date: String(f.get("date")),
         notes: String(f.get("notes") || "").trim(),
       };
     setExpenses((v) => editing?.type === "expense" ? v.map((item) => item.id === next.id ? next : item) : [next, ...v]);
-    logActivity("Expense", editing?.type === "expense" ? "Updated" : "Added", `${next.name} · ${cash(next.amount)}`);
+    logActivity("Expense", editing?.type === "expense" ? "Updated" : "Added", `${next.name} · ${next.amount == null ? "Amount pending" : cash(next.amount)}`);
     setModal(null);
-    setToast(editing?.type === "expense" ? "Expense updated" : "Expense added and split");
+    setToast(editing?.type === "expense" ? "Expense updated" : "Expense added");
   }
   function addReservation(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -1545,7 +1547,7 @@ export default function Home() {
                 const purchases = expenses.filter(e => e.paidBy === id);
                 return (
                 <section className="card expenses" key={id}>
-                  <h2>Paid by {pname(id)} <strong>{cash(purchases.reduce((sum, e) => sum + e.amount, 0))}</strong></h2>
+                  <h2>Paid by {pname(id)} <strong>{cash(purchases.reduce((sum, e) => sum + (e.amount ?? 0), 0))}</strong></h2>
                   {!purchases.length && <p>No purchases yet</p>}
                   {purchases.map(e => (
                     <div className="expense" data-today={e.date === todayKey} key={e.id}>
@@ -1555,7 +1557,7 @@ export default function Home() {
                         {e.splitWith.length === 1 && <small>For {pname(e.splitWith[0])} only</small>}
                         {e.notes && <em className="expense-note">{e.notes}</em>}
                       </div>
-                      <strong>{cash(e.amount)}</strong>
+                      <strong>{e.amount == null ? "Pending" : cash(e.amount)}</strong>
                       <button className="edit" aria-label={`Edit ${e.name}`} onClick={() => { setEditing({ type: "expense", item: e }); setModal("expense"); }}><Pencil size={15} /></button>
                       <button
                         aria-label={`Delete ${e.name}`}
@@ -1796,10 +1798,10 @@ export default function Home() {
                 <div className="formrow">
                   <Field
                     name="amount"
-                    label="Amount (USD)"
+                    label="Amount (USD)" required={false} placeholder="Add later"
                     type="number"
                     step="0.01"
-                    defaultValue={editing?.type === "expense" ? String(editing.item.amount) : ""}
+                    defaultValue={editing?.type === "expense" ? String(editing.item.amount ?? "") : ""}
                   />
                   <Field
                     name="date"
