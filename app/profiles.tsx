@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Copy, Pencil, Plus, Trash2 } from "lucide-react";
+import { Check, Copy, ContactRound, Plane, IdCard, Pencil, Plus, Trash2 } from "lucide-react";
 import type { Field, Owner } from "@/lib/profile";
 import { isBasic, travelerRows, validBirthday, fixedCount, months, loyalty, profileSummary } from "@/lib/profile-basics";
 import Dropdown from "./dropdown";
@@ -29,7 +29,7 @@ function ProfileValue({ label, value }: { label: string; value: string }) {
   }
 
   return <dd>
-    <span>{value || "—"}</span>
+    <span className={value ? undefined : styles.missing}>{value || "Not added"}</span>
     {value && <button type="button" className={styles.copy} onClick={copy}
       aria-label={`Copy ${label}`} title={`Copy ${label}`}>
       {status === "Copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
@@ -97,6 +97,13 @@ export default function Profiles({ onFirstName }: { onFirstName: (owner: Owner, 
     }
   }
 
+  const summary = profileSummary(fields, selected);
+  const groups = [
+    { title: "Personal details", Icon: ContactRound, rows: summary.slice(0, 2) },
+    { title: "Airline rewards", Icon: Plane, rows: summary.slice(2, 2 + loyalty.length) },
+    { title: "Travel details", Icon: IdCard, rows: summary.slice(2 + loyalty.length) },
+  ];
+
   return <div className={styles.profiles}>
     <div className={styles.tabs} role="group" aria-label="Traveler profiles">
       {(["Mia","Taiki"] as const).map(account => {
@@ -162,16 +169,24 @@ export default function Profiles({ onFirstName }: { onFirstName: (owner: Owner, 
           <button className="primary" type="submit">{busy ? "Saving…" : "Save profile"}</button>
         </div>
       </fieldset>
-    </form> : <>
-      <dl key={selected} className={styles.details}>
-        {profileSummary(fields, selected).map((field,i) => <div className={styles.row} key={i}>
-          <dt>{field.label}</dt><ProfileValue label={field.label} value={field.value} />
-        </div>)}
-      </dl>
-      {mine && <button type="button" className="soft" onClick={() => { setDraft(fields); setMessage(""); }}>
-        <Pencil size={15}/> Edit profile
-      </button>}
-    </>}
+    </form> : <div key={selected} className={styles.groups}>
+      {groups.map(({ title, Icon, rows }, index) => rows.length > 0 && (
+        <section key={title} aria-label={title}>
+          <div className={styles.heading}>
+            <h3><Icon size={16} aria-hidden="true"/>{title}</h3>
+            {index === 0 && mine && <button type="button" className={styles.edit}
+              onClick={() => { setDraft(fields); setMessage(""); }}>
+              <Pencil size={14} aria-hidden="true"/> Edit profile
+            </button>}
+          </div>
+          <dl className={styles.details}>
+            {rows.map((field,i) => <div className={styles.row} key={i}>
+              <dt>{field.label}</dt><ProfileValue label={field.label} value={field.value} />
+            </div>)}
+          </dl>
+        </section>
+      ))}
+    </div>}
     {message && <p role="status">{message}</p>}
   </div>;
 }
