@@ -674,7 +674,8 @@
     background: linear-gradient(#2c2c46 35%, #403e60);
   }
   .shell aside .brand > i { color: #ffceb5; }
-  .shell aside .brand b { font-size: 19px; letter-spacing: -.04em; }
+  .shell aside .brand > i { flex-basis: 24px; width: 24px; }
+  .shell aside .brand > i svg { width: 21px; height: 21px; }
   .shell :is(.dashboard-shortcut, .dashboard-packing, .dashboard-panel, .card, .unified-day) {
     border-radius: 15px;
     box-shadow: 0 3px 12px #19182e1a;
