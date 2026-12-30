@@ -459,7 +459,6 @@
   .shell .payer-lists .expenses > .expense:nth-child(even of .expense),
   .shell .audit-list > .audit-entry:nth-child(even),
   .shell .links-card > div:nth-child(even of div:has(> a)),
-  .shell .commitment-list > .commitment-row:nth-child(even),
   .shell .budget-months > .budget-month:nth-child(even) > summary,
   .shell .budget-entry-list > div:nth-child(even):not(.budget-entry-total),
   .shell .traveler-pack-card .pack-list > label:nth-child(even):not(:hover) {
