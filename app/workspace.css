@@ -2,18 +2,18 @@
 @media screen {
   :root {
     color-scheme: dark;
-    --app-bg: #0b1423;
-    --app-surface: #111e30;
-    --app-surface-raised: #18283d;
-    --app-border: #2a3c52;
-    --app-control-border: #58718d;
-    --app-text: #edf4ff;
-    --app-muted: #aebfd3;
-    --app-accent: #8bc3ff;
-    --app-selected: #1c3655;
-    --app-input: #0e1929;
-    --app-primary: #3066a2;
-    --app-primary-hover: #3976b9;
+    --app-bg: #23243a;
+    --app-surface: #303149;
+    --app-surface-raised: #3c3d59;
+    --app-border: #484961;
+    --app-control-border: #797b9e;
+    --app-text: #fff9fd;
+    --app-muted: #d1cee2;
+    --app-accent: #c6c3ff;
+    --app-selected: #49476b;
+    --app-input: #27283f;
+    --app-primary: #6860aa;
+    --app-primary-hover: #756ab4;
     --app-danger: #ffadb7;
     --app-success: #93e2c6;
     --ink: var(--app-text);
@@ -30,7 +30,7 @@
   html, body {
     background: var(--app-bg);
     color: var(--app-text);
-    scrollbar-color: #4a6581 var(--app-bg);
+    scrollbar-color: #827faa var(--app-bg);
   }
 
   body { font-size: 14px; line-height: 1.45; }
@@ -133,13 +133,13 @@
 
   .shell aside nav button.active {
     background: var(--app-selected);
-    border-color: #2d4b6c;
+    border-color: #65628c;
     color: var(--app-text);
     box-shadow: none;
   }
 
   .shell aside nav button.active svg { color: var(--app-accent); }
-  .shell aside .sidebar-edge::after { background: #506b88; }
+  .shell aside .sidebar-edge::after { background: #827faa; }
 
   .shell .workspace > header {
     min-height: 60px;

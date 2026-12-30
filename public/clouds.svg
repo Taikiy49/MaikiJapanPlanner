@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 220" fill="none">
+  <defs>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#ffcad9" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#adacfa" stop-opacity=".03"/>
+    </linearGradient>
+    <path id="star" d="M0-7Q0 0 5 0Q0 0 0 7Q0 0-5 0Q0 0 0-7" fill="#ffe3bd"/>
+  </defs>
+  <g fill="#fff0dc" opacity=".75">
+    <circle cx="212" cy="48" r="1.6"/><circle cx="366" cy="92" r="2"/><circle cx="508" cy="36" r="1.4"/><circle cx="725" cy="56" r="2"/><circle cx="97" cy="82" r="2"/>
+    <use href="#star" x="292" y="78"/><use href="#star" x="460" y="102"/><use href="#star" x="676" y="28"/><use href="#star" x="120" y="24"/>
+  </g>
+  <circle cx="593" cy="101" r="38" fill="#ffd5b1"/>
+  <path fill="url(#mist)" d="M0 90Q62 42 112 112Q159 87 183 138Q232 128 253 175H411Q428 129 477 146Q492 94 547 113Q566 85 604 109Q634 55 696 99Q744 47 800 79V220H0Z"/>
+  <path fill="#aaa9ec" opacity=".33" d="M0 126Q28 94 68 130Q83 114 111 137Q154 133 162 165Q203 159 221 191H500Q523 150 566 167Q584 122 640 140Q691 83 735 139Q760 111 800 124V220H0Z"/>
+  <path fill="#666798" d="M0 156Q34 125 86 159Q135 141 163 189Q186 180 206 203H579Q609 169 643 184Q664 141 712 159Q754 117 800 155V220H0Z"/>
+</svg>

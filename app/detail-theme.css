@@ -443,7 +443,7 @@
 @media screen {
   .shell {
     --row-dark: var(--app-surface);
-    --row-light: #142235;
+    --row-light: #34354e;
   }
 
   .shell .dashboard-list > li:nth-child(even) > .dashboard-entry:not(:hover, :focus-visible),
@@ -457,7 +457,7 @@
   .shell .traveler-pack-card .pack-list > label:nth-child(even):not(:hover) {
     background-color: var(--row-light);
   }
-  .shell .modal .traveler-list .traveler-item:nth-child(odd) { background-color: #152437; }
+  .shell .modal .traveler-list .traveler-item:nth-child(odd) { background-color: #34354e; }
   .shell .payer-lists .expenses > .expense,
   .shell .audit-list > .audit-entry,
   .shell .budget-entry-list > div { padding-inline: 8px; }
@@ -465,12 +465,12 @@
   .shell .traveler-pack-card .pack-list > label:hover { background-color: var(--app-selected); }
 
   .shell .unified-itinerary .unified-day:nth-child(even) {
-    --row-dark: #132133;
-    --row-light: #162538;
+    --row-dark: #33344e;
+    --row-light: #373852;
     background-color: var(--row-dark);
   }
   .shell .unified-itinerary .unified-day:nth-child(even):not(.today) > header {
-    background-color: #1b2d44;
+    background-color: #41425e;
   }
   .shell .unified-itinerary .unified-day-items { padding-inline: 0; }
   .shell .unified-itinerary .unified-day-items > .agenda-item {
@@ -664,4 +664,41 @@
     background: color-mix(in srgb, var(--payer-color, transparent) 8%, transparent);
   }
   .shell .payer-lists h2[data-payer] strong { color: var(--payer-color, var(--app-accent)); }
+}
+
+@media screen {
+  .shell .workspace {
+    min-height: 100dvh;
+    background: linear-gradient(#23243a00 50%, #23243a55) fixed, url('/clouds.svg') center bottom / max(100%, 850px) auto no-repeat fixed,
+      linear-gradient(#272840 32%, #4e4c76 78%, #917698) fixed;
+  }
+  .shell > aside {
+    background: linear-gradient(#2c2c46 35%, #403e60);
+  }
+  .shell .workspace > header {
+    background: url('/clouds.svg') right 13% bottom / 296px auto no-repeat,
+      linear-gradient(105deg, #343550 35%, #625880 80%, #454463);
+  }
+  .shell aside .brand > i { color: #ffceb5; }
+  .shell aside .brand b { font-size: 19px; letter-spacing: -.04em; }
+  .shell :is(.dashboard-shortcut, .dashboard-packing, .dashboard-panel, .card, .unified-day) {
+    border-radius: 15px;
+    box-shadow: 0 3px 12px #19182e1a;
+  }
+  .dashboard-packing progress::-webkit-progress-value {
+    background: linear-gradient(90deg, #a8ceff, #cbbeff, #ffbec9);
+  }
+  .dashboard-packing progress::-moz-progress-bar {
+    background: linear-gradient(90deg, #a8ceff, #cbbeff, #ffbec9);
+  }
+}
+
+@media screen and (max-width: 760px) {
+  .shell .workspace > header {
+    background: linear-gradient(105deg, #343550, #625880);
+  }
+  .shell .workspace {
+    background-position: center, 85% bottom, center;
+    background-size: auto, 620px auto, auto;
+  }
 }
