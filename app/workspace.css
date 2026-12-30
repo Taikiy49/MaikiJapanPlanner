@@ -426,3 +426,22 @@
 }
 .shell .zone-options button { width: 100%; padding: 9px 10px; border-radius: 5px; }
 .shell .zone-options button:is(:hover, :focus-visible, [aria-pressed=true]) { background: var(--app-selected); color: var(--app-accent); }
+
+.shell .trip-menu-panel .trip-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px;
+  align-items: center;
+  border-radius: 6px;
+}
+.shell .trip-choice:is(:hover, :focus-within):not(.selected) { background: var(--app-surface-raised); }
+.shell .trip-choice button:first-child { color: inherit; background: transparent; min-width: 0; }
+.shell .trip-choice button:focus-visible { outline-offset: -2px; }
+.shell .trip-choice .trip-pencil { justify-content: center; color: var(--app-muted); padding: 0; }
+.shell .trip-choice .trip-pencil:hover { background: var(--app-input); color: var(--app-accent); }
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+  .trip-choice:not(:hover, :focus-within) .trip-pencil { opacity: 0; }
+}
+@media (any-pointer: coarse) {
+  .shell .trip-menu-panel .trip-choice { grid-template-columns: minmax(0, 1fr) 44px; }
+  .shell .trip-choice button { min-height: 44px; }
+}

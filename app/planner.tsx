@@ -665,6 +665,8 @@ export default function Home() {
       ),
     ),
     nav = ["Overview", "Itinerary", "Expenses", "Packing", "Notes", "Mia Budget", "Audit Log"];
+  const [renameId, setRenameId] = useState("");
+  const renameTarget = trips.find(trip => trip.id === renameId);
   const [auditSearch, setAuditSearch] = useState({ trip: "", text: "" });
   const auditQuery = auditSearch.trip === activeTripId ? auditSearch.text : "";
   const todayKey = now ? zonedDateKey(now, timezone) : "";
@@ -1101,8 +1103,20 @@ export default function Home() {
             <details className="trip-menu" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) event.currentTarget.open = false; }} onKeyDown={(event) => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
               <summary aria-label="Select trip"><span>{tripName}</span><ChevronDown size={17} aria-hidden="true" /></summary>
               <div className="trip-menu-panel" onClick={(event) => { if ((event.target as HTMLElement).closest("button")) event.currentTarget.closest("details")?.removeAttribute("open"); }}>
-                {trips.map((trip) => <button key={trip.id} className={trip.id === activeTripId ? "selected" : ""} aria-current={trip.id === activeTripId ? "true" : undefined} onClick={() => switchTrip(trip.id)}><span>{trip.id === activeTripId ? tripName : trip.tripName}</span>{trip.id === activeTripId && <Check size={16}/>}</button>)}
-                <div className="trip-menu-actions"><button onClick={() => setModal("rename-trip")}><Pencil size={17}/> Rename current trip</button><button onClick={() => setModal("trip")}><CirclePlus size={17}/> Create trip</button>{trips.length > 1 && <button className="delete-trip" onClick={requestRemoveCurrentTrip}><Trash2 size={17}/> Delete current trip</button>}<form method="post" action="/api/auth/logout"><button type="submit"><LogOut size={17}/> Sign out</button></form></div>
+                {trips.map(trip => {
+                  const current = trip.id === activeTripId;
+                  const label = current ? tripName : trip.tripName;
+                  return <div key={trip.id} className={current ? "trip-choice selected" : "trip-choice"}>
+                    <button type="button" aria-current={current || undefined} onClick={() => switchTrip(trip.id)}>
+                      <span>{label}</span>{current && <Check size={16} aria-hidden="true"/>}
+                    </button>
+                    <button type="button" className="trip-pencil" aria-label={`Rename ${label}`} title="Rename trip"
+                      onClick={() => { setRenameId(trip.id); setModal("rename-trip"); }}>
+                      <Pencil size={15} aria-hidden="true"/>
+                    </button>
+                  </div>;
+                })}
+                <div className="trip-menu-actions"><button onClick={() => setModal("trip")}><CirclePlus size={17}/> Create trip</button>{trips.length > 1 && <button className="delete-trip" onClick={requestRemoveCurrentTrip}><Trash2 size={17}/> Delete current trip</button>}<form method="post" action="/api/auth/logout"><button type="submit"><LogOut size={17}/> Sign out</button></form></div>
               </div>
             </details>
           </div>}
@@ -1712,14 +1726,25 @@ export default function Home() {
                 const input = event.currentTarget.elements.namedItem("name") as HTMLInputElement;
                 const name = input.value.trim();
                 if (!name) { input.setCustomValidity("Enter a trip name."); input.reportValidity(); return; }
-                if (name !== tripName) {
-                  logActivity("Trip", "Renamed", `${tripName} → ${name}`);
-                  setTripName(name);
+                if (!renameTarget) { setModal(null); setToast("Trip no longer available"); return; }
+                const current = renameId === activeTripId;
+                const previous = current ? tripName : renameTarget.tripName;
+                if (name !== previous) {
+                  const detail = `${previous} → ${name}`;
+                  if (current) {
+                    logActivity("Trip", "Renamed", detail);
+                    setTripName(name);
+                  } else {
+                    const entry: AuditEntry = { id: crypto.randomUUID(), at: Date.now(), category: "Trip", action: "Renamed", detail, actor: "Shared user" };
+                    setTrips(items => items.map(trip => trip.id === renameId
+                      ? { ...trip, tripName: name, auditLog: [entry, ...(trip.auditLog ?? [])].slice(0, 250) }
+                      : trip));
+                  }
                 }
                 setModal(null);
                 setToast("Trip renamed");
               }}>
-                <label>Trip name<input name="name" required maxLength={120} defaultValue={tripName} onInput={(event) => event.currentTarget.setCustomValidity("")} /></label>
+                <label>Trip name<input name="name" required maxLength={120} autoFocus defaultValue={renameId === activeTripId ? tripName : renameTarget?.tripName} onInput={(event) => event.currentTarget.setCustomValidity("")} /></label>
                 <button className="primary confirm-save">Save name</button>
               </form>
             ) : modal === "trip" ? (
