@@ -212,7 +212,8 @@
   }
 
   .shell .trip-menu-panel button { color: var(--app-text); }
-  .shell .trip-menu-panel :is(button:hover, .selected) { background: var(--app-selected); color: var(--app-accent); }
+  .shell .trip-menu-panel .selected { background: var(--app-selected); color: var(--app-text); }
+  .shell .trip-menu-actions button:hover { background: var(--app-surface-raised); color: var(--app-text); }
   .shell .trip-menu-actions { border-color: var(--app-border); }
 
   .shell :is(.modal, .confirm-dialog) {
@@ -246,7 +247,7 @@
 
 @media screen and (min-width: 901px) {
   .shell .workspace > header .trip-context { flex-shrink: 2; }
-  .shell .trip-menu-panel { inset-inline: 0 auto; }
+  .shell .trip-menu-panel { inset-inline: 0 auto; width: max(100%, 215px); }
 }
 
 @media screen and (min-width: 901px) and (max-width: 1260px) {
@@ -375,17 +376,19 @@
   .shell .workspace > header .search { flex-basis: 100%; }
 }
 
+.shell .trip-menu :is(summary, button) {
+  font: 500 13px/1.35 system-ui, sans-serif;
+  letter-spacing: -.015em;
+}
 .shell .trip-menu > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   list-style: none;
-  font-weight: 600;
-  line-height: 1.25;
 }
 .trip-menu > summary::-webkit-details-marker { display: none; }
-.trip-menu > summary > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.trip-menu > summary > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .trip-menu > summary > svg { flex: none; }
 .trip-menu[open] > summary > svg { transform: rotate(180deg); }
 
@@ -426,24 +429,22 @@
   border-radius: 6px;
 }
 .shell .trip-choice:is(:hover, :focus-within):not(.selected) { background: var(--app-surface-raised); }
-.shell .trip-choice button:first-child { color: inherit; background: transparent; min-width: 0; }
+.shell .trip-choice button:first-child {
+  color: inherit;
+  background: transparent;
+  min-width: 0;
+  padding-inline: 7px 0;
+  gap: 6px;
+}
+.shell .trip-choice button > span { flex: 0 1 auto; min-width: 0; }
+.shell .trip-choice .lucide-check { flex: none; color: var(--app-accent); }
 .shell .trip-choice button:focus-visible { outline-offset: -2px; }
 .shell .trip-choice .trip-pencil { justify-content: center; color: var(--app-muted); padding: 0; }
-.shell .trip-choice .trip-pencil:hover { background: var(--app-input); color: var(--app-accent); }
+.shell .trip-choice .trip-pencil:hover { background: transparent; color: var(--app-text); }
 @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
   .trip-choice:not(:hover, :focus-within) .trip-pencil { opacity: 0; }
 }
 @media (any-pointer: coarse) {
   .shell .trip-menu-panel .trip-choice { grid-template-columns: minmax(0, 1fr) 44px; }
   .shell .trip-choice button { min-height: 44px; }
-}
-
-.shell .trip-menu summary > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-family: system-ui, sans-serif;
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: -.015em;
 }

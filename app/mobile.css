@@ -57,9 +57,8 @@
     border: 0;
     border-radius: 6px;
     background: transparent;
-    font-size: 16px;
-    letter-spacing: -.02em;
   }
+  .shell .trip-menu :is(summary, button) { font-size: 16px; }
   .shell .trip-menu summary .phone-plane { display: block; color: #ffceb5; transform: none; }
   .shell .trip-menu summary svg:last-child { color: var(--app-muted); }
   .shell .trip-menu-panel {
@@ -71,7 +70,7 @@
     border-radius: 14px;
     padding: 6px;
   }
-  .shell .trip-menu-panel button { min-height: 46px; font-size: 16px; }
+  .shell .trip-menu-panel button { min-height: 46px; }
   .shell .workspace > header > .phone-search {
     display: grid;
     place-items: center;
