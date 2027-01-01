@@ -16,3 +16,5 @@ The launcher makes a temporary Next.js project, renders the planner directly, an
 The checks cover navigation, editing and reloading saved data, keyboard shortcuts, and viewport overflow on a desktop and two phone widths, including reduced motion. They do not exercise authentication or the database.
 
 Each size also exercises a failed save and retry, trip-specific search, dual-location map links, copying a day without its booking code, CSV download, and pasting multiple packing items. The clipboard is simulated. The downloaded file is checked and removed.
+
+For Safari coverage, install Playwright WebKit alongside Chromium and run the same command with `MIAKI_TEST_WEBKIT=1`. The trip picker tests cover touch, mouse, and keyboard selection, reloading a saved trip, and syncing new trips without changing the trip on screen.

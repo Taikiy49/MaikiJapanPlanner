@@ -214,6 +214,58 @@ function defaultPair(): Person[] {
   return ["Mia", "Taiki"].map((name,i) => ({ id:i+1, account:name, name, color:palette[i] }));
 }
 
+const tripPreference = "miaki-selected-trip";
+
+function rememberedTrip() {
+  try {
+    return sessionStorage.getItem(tripPreference) || localStorage.getItem(tripPreference);
+  } catch { return null; }
+}
+
+function rememberTrip(id: string) {
+  // A reload restores this tab. A new window starts on the last trip visited.
+  try { sessionStorage.setItem(tripPreference, id); } catch { /* Optional preference. */ }
+  try { localStorage.setItem(tripPreference, id); } catch { /* Storage may be blocked. */ }
+}
+
+// Normalize every trip on read, so opening an older record doesn't look like
+// a data edit to autosave or undo. Preserve fields from other planner versions.
+function normalizeTrip(trip: TripRecord): TripRecord {
+  const rawPacking = Array.isArray(trip.packing) ? trip.packing : [];
+  const legacyPacked = Array.isArray(trip.packed) ? trip.packed : [];
+  const packing: PackingItem[] = rawPacking.map((item, index) =>
+    typeof item === "string"
+      ? { id: `legacy-${index}-${item}`, text: item, ownerId: trip.people?.[0]?.id || 0 }
+      : item,
+  );
+  return {
+    ...trip,
+    tripName: trip.tripName || "Our next adventure",
+    plans: Array.isArray(trip.plans) ? trip.plans : [],
+    people: Array.isArray(trip.people) && trip.people.length ? trip.people : defaultPair(),
+    expenses: Array.isArray(trip.expenses) ? trip.expenses : [],
+    reservations: Array.isArray(trip.reservations) ? trip.reservations : [],
+    decisions: Array.isArray(trip.decisions) ? trip.decisions : [],
+    tripLinks: Array.isArray(trip.tripLinks) ? trip.tripLinks : [],
+    tripNotes: trip.tripNotes || "",
+    packing,
+    packed: packing.filter((item, index) =>
+      legacyPacked.includes(item.id) || (typeof rawPacking[index] === "string" && legacyPacked.includes(String(rawPacking[index]))),
+    ).map(item => item.id),
+    auditLog: Array.isArray(trip.auditLog) ? trip.auditLog : [],
+    timezone: timezones.some(([value]) => value === trip.timezone) ? trip.timezone : "Pacific/Honolulu",
+  };
+}
+
+function normalizePlannerState(state: SharedPlannerState | PlannerState): PlannerState {
+  if ("trips" in state && Array.isArray(state.trips) && state.trips.length) {
+    const activeTripId = state.trips.some(trip => trip.id === state.activeTripId) ? state.activeTripId : state.trips[0].id;
+    return { version: 2, activeTripId, budget: state.budget || emptyBudget(), trips: state.trips.map(normalizeTrip) };
+  }
+  const first = normalizeTrip({ ...state as SharedPlannerState, id: "trip-original", createdAt: Date.now() });
+  return { version: 2, activeTripId: first.id, budget: emptyBudget(), trips: [first] };
+}
+
 function ledger(people: Person[], expenses: Expense[]) {
   const balances = new Map(people.map((p) => [p.id, 0]));
   expenses.forEach((e) => {
@@ -292,7 +344,13 @@ export default function Home() {
       if (event.key === "Escape" && tripMenu.current?.open) closeTripMenu();
     }
     function outside(event: Event) {
-      if (tripMenu.current?.open && !tripMenu.current.contains(event.target as Node)) tripMenu.current.open = false;
+      const menu = tripMenu.current;
+      const target = event.target;
+      if (!menu?.open || !(target instanceof Node) || menu.contains(target)) return;
+      // WebKit focuses the enclosing workspace on pointerdown, before the
+      // button gets its click. A real outside press still closes the menu.
+      if (event.type === "focusin" && target.contains(menu)) return;
+      menu.open = false;
     }
     document.addEventListener("keydown", escape);
     document.addEventListener("pointerdown", outside);
@@ -419,6 +477,8 @@ export default function Home() {
   }
   const itineraryBoard = useRef<HTMLDivElement>(null);
   const remoteUpdatedAt = useRef(0);
+  // Keep the legacy shared default stable. Viewing a trip is local navigation.
+  const sharedDefaultTrip = useRef("");
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
   const queuedWrites = useRef(0);
   const lastSavedJson = useRef("");
@@ -445,77 +505,53 @@ export default function Home() {
     };
   }, [modal, editing]);
 
-  function selectTrip(id: string) {
-    if (id === activeTripId) return;
-    setActiveTripId(id);
-    setQuery("");
-    setSearchOpen(false);
-    setPackFilter("All");
-    setExpenseFilter("");
+  function loadTrip(trip: TripRecord) {
+    if (trip.id !== activeTripId) {
+      rememberTrip(trip.id);
+      setActiveTripId(trip.id);
+      setQuery("");
+      setSearchOpen(false);
+      setPackFilter("All");
+      setExpenseFilter("");
+    }
+    setTripName(trip.tripName);
+    setPlans(trip.plans);
+    setPeople(trip.people);
+    setExpenses(trip.expenses);
+    setReservations(trip.reservations);
+    setDecisions(trip.decisions);
+    setTripLinks(trip.tripLinks);
+    setTripNotes(trip.tripNotes);
+    setPacking(trip.packing);
+    setPacked(trip.packed);
+    setAuditLog(trip.auditLog ?? []);
+    setTimezone(trip.timezone);
   }
 
-  function applySharedState(state: SharedPlannerState) {
-    setTripName(state.tripName || "Our next adventure");
-    setPlans(Array.isArray(state.plans) ? state.plans : []);
-    setPeople(Array.isArray(state.people) && state.people.length ? state.people : defaultPair());
-    setExpenses(Array.isArray(state.expenses) ? state.expenses : []);
-    setReservations(Array.isArray(state.reservations) ? state.reservations : []);
-    setDecisions(Array.isArray(state.decisions) ? state.decisions : []);
-    setTripLinks(Array.isArray(state.tripLinks) ? state.tripLinks : []);
-    setTripNotes(state.tripNotes || "");
-    const rawPacking = Array.isArray(state.packing) ? state.packing : [];
-    const legacyPacked = Array.isArray(state.packed) ? state.packed : [];
-    const normalizedPacking: PackingItem[] = rawPacking.map((item, index) =>
-      typeof item === "string"
-        ? { id: `legacy-${index}-${item}`, text: item, ownerId: state.people?.[0]?.id || 0 }
-        : item,
-    );
-    setPacking(normalizedPacking);
-    setPacked(normalizedPacking.filter((item, index) =>
-      legacyPacked.includes(item.id) || (typeof rawPacking[index] === "string" && legacyPacked.includes(String(rawPacking[index]))),
-    ).map((item) => item.id));
-    setAuditLog(Array.isArray(state.auditLog) ? state.auditLog : []);
-    setTimezone(timezones.some(([value]) => value === state.timezone) ? state.timezone : "Pacific/Honolulu");
-  }
-
-  function currentTripRecord(id = activeTripId): TripRecord {
+  function currentTripRecord(existing: TripRecord): TripRecord {
     return {
-      id: id || `trip-${Date.now()}`,
-      createdAt: trips.find((trip) => trip.id === id)?.createdAt || Date.now(),
-      tripName, plans, people, expenses, reservations, decisions, tripLinks,
+      ...existing, tripName, plans, people, expenses, reservations, decisions, tripLinks,
       tripNotes, packing, packed, timezone, auditLog,
     };
   }
 
-  function normalizePlannerState(state: SharedPlannerState | PlannerState): PlannerState {
-    if ("trips" in state && Array.isArray(state.trips) && state.trips.length) {
-      const activeTripId = state.trips.some((trip) => trip.id === state.activeTripId)
-        ? state.activeTripId
-        : state.trips[0].id;
-      return { version: 2, activeTripId, trips: state.trips, budget: state.budget || emptyBudget() };
-    }
-    const legacy = state as SharedPlannerState;
-    const firstTrip: TripRecord = { ...legacy, id: "trip-original", createdAt: Date.now() };
-    return { version: 2, activeTripId: firstTrip.id, trips: [firstTrip], budget: emptyBudget() };
-  }
-
-  function applyPlannerState(state: SharedPlannerState | PlannerState) {
-    const planner = normalizePlannerState(state);
+  function applyPlannerState(planner: PlannerState) {
+    const preferred = activeTripId || rememberedTrip();
+    const selected = planner.trips.find(trip => trip.id === preferred)
+      ?? planner.trips.find(trip => trip.id === planner.activeTripId)
+      ?? planner.trips[0];
+    sharedDefaultTrip.current = planner.activeTripId;
     setTrips(planner.trips);
     setBudget(planner.budget || emptyBudget());
-    selectTrip(planner.activeTripId);
-    applySharedState(planner.trips.find((trip) => trip.id === planner.activeTripId) || planner.trips[0]);
+    loadTrip(selected);
   }
 
   function currentPlannerState(): PlannerState {
-    const activeTrip = currentTripRecord(activeTripId);
     return {
       version: 2,
-      activeTripId,
+      activeTripId: sharedDefaultTrip.current,
       budget,
-      trips: trips.some((trip) => trip.id === activeTripId)
-        ? trips.map((trip) => trip.id === activeTripId ? activeTrip : trip)
-        : [...trips, activeTrip],
+      trips: trips.map(trip => trip.id === activeTripId ? currentTripRecord(trip) : trip),
     };
   }
 
@@ -577,9 +613,8 @@ export default function Home() {
       .then(({ state, updatedAt }) => {
         const planner = normalizePlannerState(state);
         applyRemote(planner);
-        lastSavedJson.current = JSON.stringify(state);
-        currentJson.current = JSON.stringify(planner);
-        historyCurrent.current = JSON.stringify(planner);
+        const json = JSON.stringify(planner);
+        lastSavedJson.current = currentJson.current = historyCurrent.current = json;
         historyPast.current = [];
         historyFuture.current = [];
         setHistoryStatus({ undo: false, redo: false });
@@ -666,6 +701,12 @@ export default function Home() {
       queuedWrites.current++;
       saveQueue.current = saveQueue.current.catch(() => undefined).then(async () => {
         try {
+          // A trip switch can occur while the previous trip is still saving.
+          // Wait for that write before deciding whether another one is needed.
+          if (json === lastSavedJson.current) {
+            if (json === currentJson.current) setSyncStatus("Saved to shared database");
+            return;
+          }
           const response = await fetch("/api/state", {
             method: "PUT",
             headers: { "content-type": "application/json" },
@@ -695,17 +736,18 @@ export default function Home() {
         if (!response.ok) throw new Error("Sync failed");
         const result = await response.json();
         setSyncStatus(status => status.startsWith("Offline") ? "Saved to shared database" : status);
-        const incoming = JSON.stringify(result.state);
         if (!queuedWrites.current && result.updatedAt > remoteUpdatedAt.current && currentJson.current === lastSavedJson.current) {
+          const planner = normalizePlannerState(result.state);
+          const incoming = JSON.stringify(planner);
+          remoteUpdatedAt.current = result.updatedAt;
+          if (incoming === lastSavedJson.current) return;
           clearPendingHistory();
           historyPast.current = [];
           historyFuture.current = [];
-          historyApplying.current = true;
+          historyApplying.current = false;
           setHistoryStatus({ undo: false, redo: false });
-          lastSavedJson.current = incoming;
-          currentJson.current = incoming;
-          remoteUpdatedAt.current = result.updatedAt;
-          applyRemote(result.state);
+          lastSavedJson.current = currentJson.current = historyCurrent.current = incoming;
+          applyRemote(planner);
           setSyncStatus("Updated from shared database");
         }
       } catch {
@@ -959,9 +1001,9 @@ export default function Home() {
     if (id === activeTripId) return;
     const nextTrip = trips.find((trip) => trip.id === id);
     if (!nextTrip) return;
-    setTrips((items) => items.map((trip) => trip.id === activeTripId ? currentTripRecord(activeTripId) : trip));
-    selectTrip(id);
-    applySharedState(nextTrip);
+    commitPendingHistory();
+    setTrips(currentPlannerState().trips);
+    loadTrip(nextTrip);
     navigate("Overview");
     setToast(`Switched to ${nextTrip.tripName}`);
   }
@@ -974,9 +1016,8 @@ export default function Home() {
       id, createdAt: Date.now(), tripName: name, plans: [], people: defaultPair().map(p => people.find(existing => (existing.account ?? existing.name) === p.name) ?? p), expenses: [],
       reservations: [], decisions: [], tripLinks: [], tripNotes: "", packing: [], packed: [], timezone, auditLog: [],
     };
-    setTrips((items) => [...items.map((trip) => trip.id === activeTripId ? currentTripRecord(activeTripId) : trip), newTrip]);
-    selectTrip(id);
-    applySharedState(newTrip);
+    setTrips([...currentPlannerState().trips, newTrip]);
+    loadTrip(newTrip);
     closeModal();
     navigate("Overview");
     setToast(`${name} is ready to plan`);

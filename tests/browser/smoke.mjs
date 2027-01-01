@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-const { chromium } = createRequire(import.meta.url)("playwright");
+const { chromium, webkit } = createRequire(import.meta.url)("playwright");
 const port = Number(process.argv[2]);
 assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const origin = "http://127.0.0.1:" + port;
@@ -34,6 +34,7 @@ async function run(browser, width) {
   page.setDefaultTimeout(5000);
   let state = { version: 2, trips: [structuredClone(fixture)], activeTripId: fixture.id };
   let updatedAt = 0;
+  let writes = 0;
   let failNextWrite = false;
   let failFirstRead = width === 320;
   let slowWrite = false;
@@ -47,6 +48,7 @@ async function run(browser, width) {
         return route.fulfill({ status: 503, json: {} });
       }
       if (req.method() === "PUT") {
+        writes++;
         if (slowWrite) {
           slowWrite = false;
           await new Promise(resolve => setTimeout(resolve, 850));
@@ -106,11 +108,104 @@ async function run(browser, width) {
     await fit(tab);
   };
 
+  const checkTripSwitching = async () => {
+    // WebKit can send focus to the workspace before dispatching a button click.
+    // Use native taps/clicks for that case, plus keyboard selection on Chromium.
+    const activate = locator => mobile ? locator.tap() : locator.click();
+    await activate(selector);
+    await activate(button(page, "Create trip"));
+    await modal.locator("[name=name]").fill("Island trip");
+    await save();
+    await selector.filter({ hasText: "Island trip" }).waitFor();
+    await button(page, "Add your first plan").waitFor();
+    await fit("Empty trip");
+    await activate(selector);
+    await activate(button(page, "Rename Island trip"));
+    await modal.locator("[name=name]").fill("Island weekend");
+    await Promise.all([
+      page.waitForResponse(res => res.url() === origin + "/api/state" && res.request().method() === "PUT"
+        && res.ok() && res.request().postDataJSON().state.trips.some(trip => trip.tripName === "Island weekend")),
+      save(),
+    ]);
+    const savedWrites = writes;
+    await page.reload();
+    await selector.filter({ hasText: "Island weekend" }).waitFor();
+    await activate(selector);
+    const original = button(page, fixture.tripName);
+    if (mobile || browser.browserType() === webkit) await activate(original);
+    else await original.press("Enter");
+    await selector.filter({ hasText: fixture.tripName }).waitFor();
+    await navigate("Packing");
+    const hat = page.getByRole("checkbox", { name: "Hat" });
+    assert(await hat.isChecked(), "Switching back restores the original packing list");
+
+    // A different traveler creates trips and changes the shared default. Wait
+    // for the actual poll to render the new choices without changing this tab.
+    const empty = state.trips.find(trip => trip.tripName === "Island weekend");
+    const others = Array.from({ length: 4 }, (_, index) => ({
+      ...empty, id: "remote-" + index, tripName: "Weekend " + (index + 1),
+    }));
+    // Older trips can predate packing IDs and the audit log.
+    delete others[0].auditLog;
+    others[0].packing = ["Travel adapter"];
+    others[0].packed = ["Travel adapter"];
+    state = { ...state, trips: [...state.trips, ...others], activeTripId: others.at(-1).id };
+    updatedAt++;
+    await page.locator(".trip-choice").filter({ hasText: "Weekend 4" }).waitFor({ state: "attached", timeout: 9000 });
+    assert.equal(await selector.innerText(), fixture.tripName);
+    assert(await hat.isChecked());
+    assert.equal(writes, savedWrites, "Switching trips must not write to the shared planner");
+    await page.reload();
+    await selector.filter({ hasText: fixture.tripName }).waitFor();
+    await activate(selector);
+    assert.equal(await page.locator(".trip-choice").count(), 6);
+    await button(page, "Island weekend").waitFor();
+    await activate(button(page, "Weekend 1"));
+    await navigate("Packing");
+    assert(await page.getByRole("checkbox", { name: "Travel adapter" }).isChecked());
+    await activate(selector);
+    await activate(original);
+    await selector.filter({ hasText: fixture.tripName }).waitFor();
+
+    if (!mobile) {
+      // Switch back before a slow save finishes. Navigation must neither
+      // overwrite the pending edit nor enqueue the same document twice.
+      await activate(selector);
+      await activate(button(page, "Island weekend"));
+      await activate(selector);
+      await activate(button(page, "Rename Island weekend"));
+      await modal.locator("[name=name]").fill("Coast trip");
+      slowWrite = true;
+      const [request] = await Promise.all([
+        page.waitForRequest(req => req.method() === "PUT"
+          && req.postDataJSON().state.trips.some(t => t.tripName === "Coast trip")),
+        save(),
+      ]);
+      await activate(selector);
+      await activate(original);
+      await selector.filter({ hasText: fixture.tripName }).waitFor();
+      assert.ok((await request.response())?.ok());
+      await page.waitForResponse(res => res.url() === origin + "/api/state" && res.request().method() === "GET", { timeout: 9000 });
+      assert.equal(writes, savedWrites + 1);
+      assert.equal(state.trips.length, 6);
+      assert.equal(state.trips[1].tripName, "Coast trip");
+      assert.equal(state.activeTripId, others.at(-1).id, "Navigation does not change the shared default");
+    }
+    await navigate("Packing");
+    assert(await hat.isChecked());
+  };
+
   try {
     await page.goto(origin, { timeout: 60000 });
     if (width === 320) await button(page, "Try again").click();
     await selector.filter({ hasText: fixture.tripName }).waitFor();
     await fit("Overview");
+    if (browser.browserType() === webkit) {
+      await checkTripSwitching();
+      assert.deepEqual(errors, []);
+      console.log(width + "px WebKit passed trip switching");
+      return;
+    }
     const addLink = button(page, "Add link");
     await addLink.click();
     const close = button(modal, "Close dialog");
@@ -295,22 +390,7 @@ async function run(browser, width) {
     await button(log, "Newest first").click();
     await button(log, "Oldest first").waitFor();
     await fit("Audit log with saved expenses");
-    await selector.click();
-    await button(page, "Create trip").click();
-    await modal.locator("[name=name]").fill("Island trip");
-    await save();
-    await selector.filter({ hasText: "Island trip" }).waitFor();
-    await button(page, "Add your first plan").waitFor();
-    await fit("Empty trip");
-    await selector.click();
-    await button(page, "Rename Island trip").click();
-    await modal.locator("[name=name]").fill("Island weekend");
-    await save();
-    await selector.filter({ hasText: "Island weekend" }).waitFor();
-    await selector.click();
-    await button(page, fixture.tripName).click();
-    await selector.filter({ hasText: fixture.tripName }).waitFor();
-    await navigate("Packing");
+    await checkTripSwitching();
     assert(await scarf.isChecked());
     assert.deepEqual(errors, []);
     console.log(width + "px passed all planner journeys and layout checks");
@@ -324,4 +404,14 @@ try {
   for (const width of [390, 1350, 320]) await run(browser, width);
 } finally {
   await browser.close();
+}
+
+// Set MIAKI_TEST_WEBKIT=1 with Playwright WebKit installed for Safari coverage.
+if (process.env.MIAKI_TEST_WEBKIT === "1") {
+  const safari = await webkit.launch();
+  try {
+    for (const width of [390, 1350]) await run(safari, width);
+  } finally {
+    await safari.close();
+  }
 }
